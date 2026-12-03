@@ -59,6 +59,15 @@ body{color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
 .plank:hover{filter:brightness(1.05)}
 .plank[aria-expanded=true]{filter:brightness(1.1);box-shadow:inset 0 2px 4px rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.3)}
 .plank:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* small tag nailed to the top of the right post: hides / shows the planks */
+.stow{position:absolute;top:-46px;right:45px;transform:translateX(50%) rotate(1.5deg);z-index:2;padding:9px 11px 5px;border:0;border-radius:3px;cursor:pointer;
+  background:var(--speck2),linear-gradient(170deg,#f7f6f1,#e9e7df);background-size:180px 180px,auto;color:#2e3638;
+  font:700 11.5px/1 "Zilla Slab",Rockwell,serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),0 2px 5px rgba(0,0,0,.35)}
+.stow::before{content:"";position:absolute;top:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,#d2cec4,#8d887d 50%,#4a463f)}
+.stow:hover{filter:brightness(1.04)}.stow:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
+.trailhead.stowed .plank,.trailhead.stowed #panel{display:none}
 
 
 
@@ -100,7 +109,7 @@ body{color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
 .seclink{all:unset;cursor:pointer;color:var(--lake);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .seclink:hover{color:#1b3f6e}.seclink:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
 .seclink::after{content:" ⤢";font-size:11px;text-decoration:none;display:inline-block}
-.strm{width:20px;height:3px;background:#2a8fd6;border-radius:2px}
+.strm{width:20px;height:3px;background:var(--water,#82adb5);border-radius:2px}
 .sq{width:10px;height:10px;background:#7d8783;border-radius:2px}
 .radar{width:18px;height:10px;border-radius:2px;background:linear-gradient(90deg,#3fbf4f,#f2d02b,#e8401c)}
 .nwsw{width:16px;height:12px;background:rgba(217,119,6,.22);border:2px dashed #d97706}
@@ -135,6 +144,7 @@ body{color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
   .trailhead{left:8px;right:8px;width:auto;padding-bottom:40px}
   .sticker{display:none}
   .post{top:-18px}
+  .stow{top:-38px}
   .plank{min-height:46px;padding:9px 56px 7px;font-size:15px}
   .title{font-size:14px;min-height:46px;padding-top:12px}
   .pin{max-height:max(180px,calc(100vh - 330px))}
@@ -150,6 +160,7 @@ body{color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
 
 <nav class="trailhead" aria-label="Map menu">
   <span class="post l" aria-hidden="true"></span><span class="post r" aria-hidden="true"></span>
+  <button class="stow" id="stow" aria-expanded="true" aria-controls="panel">Hide menu</button>
   <button class="plank" data-sec="layers" aria-expanded="false" aria-controls="panel"><span class="rt">Layers</span><small><span class="rt">Campsites · streams · resupply</span></small></button>
   <button class="plank" id="wxPlank" data-sec="wx" aria-expanded="false" aria-controls="panel"><span class="rt">Weather</span><small><span class="rt" id="wxSum">Checking…</span></small></button>
   <button class="plank" data-sec="cond" aria-expanded="false" aria-controls="panel"><span class="rt">Trail conditions</span><small><span class="rt" id="condBtnUpd">Loading…</span></small></button>
@@ -343,12 +354,23 @@ map.on('click', 'camps', e => {
 map.on('mouseenter', 'camps', () => map.getCanvas().style.cursor = 'pointer');
 map.on('mouseleave', 'camps', () => map.getCanvas().style.cursor = '');
 
+// streams use the basemap's water colour (set in Mapbox Studio), so they change with the palette
+function waterColor() {
+  let c = '#82adb5';
+  try {
+    const v = map.getConfigProperty('basemap', 'colorWater')
+      ?? (map.getStyle().imports || []).find(i => i.id === 'basemap')?.config?.colorWater;
+    if (typeof v === 'string') c = v;
+  } catch (e) {}
+  document.documentElement.style.setProperty('--water', c);
+  return c;
+}
 async function loadStreams() {
   try {
     const gj = await fetch(STREAMS_URL).then(r => r.json());
     map.addSource('streams', {type: 'geojson', data: gj});
     map.addLayer({id: 'streams', type: 'line', source: 'streams', slot: 'middle', paint: {
-      'line-color': '#2a8fd6', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.2, 14, 3.5], 'line-emissive-strength': 1}});
+      'line-color': waterColor(), 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.2, 14, 3.5], 'line-emissive-strength': 1}});
     map.addLayer({id: 'streams-hit', type: 'line', source: 'streams', slot: 'middle', paint: {'line-width': 12, 'line-opacity': 0}});
     syncVis();
   } catch (e) { console.warn('streams', e); }
@@ -635,6 +657,15 @@ document.querySelectorAll('input[data-l]').forEach(cb => cb.addEventListener('ch
 $('pkgIco').src = PKG_ICON;
 const SECTIONS = {layers: 'Map layers', wx: 'Weather on the trail', cond: 'Trail conditions'};
 let openSec = null;
+function setStowed(on) {
+  if (on && openSec) openSection(openSec);
+  document.querySelector('.trailhead').classList.toggle('stowed', on);
+  $('stow').textContent = on ? 'Show menu' : 'Hide menu';
+  $('stow').setAttribute('aria-expanded', !on);
+  try { localStorage.setItem('shtStowed', on ? '1' : ''); } catch (e) {}
+}
+$('stow').onclick = () => setStowed(!document.querySelector('.trailhead').classList.contains('stowed'));
+try { if (localStorage.getItem('shtStowed')) setStowed(true); } catch (e) {}
 function openSection(name) {
   openSec = openSec === name ? null : name;
   document.querySelectorAll('.plank[data-sec]').forEach(p => p.setAttribute('aria-expanded', p.dataset.sec === openSec));
