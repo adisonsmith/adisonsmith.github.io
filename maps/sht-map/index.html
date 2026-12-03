@@ -68,6 +68,11 @@ body{color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
   background:radial-gradient(circle at 38% 34%,#d2cec4,#8d887d 50%,#4a463f)}
 .stow:hover{filter:brightness(1.04)}.stow:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
 .trailhead.stowed .plank,.trailhead.stowed #panel{display:none}
+/* stowed: only the tips of the posts poke up from the bottom edge, tag on the right one */
+.trailhead.stowed{padding-bottom:0}
+.trailhead.stowed .post{top:-28px}
+.trailhead.stowed .sticker{display:none}
+.trailhead.stowed .stow{top:-50px}
 
 
 
