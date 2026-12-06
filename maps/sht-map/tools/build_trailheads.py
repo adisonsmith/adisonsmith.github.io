@@ -61,7 +61,7 @@ with open(SRC, newline='', encoding='utf-8-sig') as f:
             'url': url,
             'mile': num(r.get('Trail mile')),
             'c': [round(lon, 5), round(lat, 5)],
-            'check': bool(text(r.get('Location note')) and 'confirm' in r.get('Location note', '')),
+            'check': 'confirm' in (r.get('Location note') or '').lower(),
         })
 
 data = {'meta': {'source': 'Superior Hiking Trail Association trail-section pages (superiorhiking.org), condensed; '
