@@ -41,3 +41,17 @@ Live page: https://adisonsmith.github.io/maps/sht-map/ (embedded on `projects/su
 - The Mapbox token in `index.html` is a public token. Restrict it to `adisonsmith.github.io` in your Mapbox account.
 - Package-hold details come from a 2018 SHTA list. Confirm before mailing anything.
 - Not affiliated with the Superior Hiking Trail Association.
+## Trailheads (`trailheads.json`)
+
+Trailhead names and popup details come from the **SHT trailheads** Sheet, which was filled from the
+SHTA trail-section pages (superiorhiking.org/trail-sections). Each row also has the trail mile and
+coordinates of its point on the map.
+
+To update:
+
+1. Edit the Sheet, then download it as CSV over `tools/trailheads.csv`.
+2. Run `python tools/build_trailheads.py` (writes `../trailheads.json`; rows without coordinates are skipped and listed).
+3. Commit both files.
+
+The map draws these with the same symbology as the Studio layer `sht-trailheads-1`, which it hides.
+SHTA trailhead names are also used to match trail-condition sections to the trail.
