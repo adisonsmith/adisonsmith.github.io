@@ -108,8 +108,8 @@ body{color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
 .ico{display:block;width:auto}.ico[hidden]{visibility:hidden;display:block}
 .glow{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,rgba(255,176,0,.85) 0,rgba(255,176,0,.45) 40%,rgba(255,176,0,0) 70%)}
 .glowline{width:22px;height:11px;border-radius:6px;background:rgba(255,166,0,.6);filter:blur(1.2px);box-shadow:inset 0 0 0 3.5px rgba(255,255,255,0)}
-.trl{width:22px;height:4px;border-radius:2px;background:hsl(11,89%,49%)}
-.spr{width:22px;height:0;border-top:2.5px dashed hsl(11,89%,49%)}
+.trl{width:22px;height:4px;border-radius:2px;background:#1767c9}
+.spr{width:22px;height:4px;background:repeating-linear-gradient(90deg,#fff 0 4px,transparent 4px 7px),#4a4a4a;border-radius:2px}
 .mm{font:600 9.5px/1 Archivo,sans-serif;color:#1d2421;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff;margin-left:-6px}
 .seclink{all:unset;cursor:pointer;color:var(--lake);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .seclink:hover{color:#1b3f6e}.seclink:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
@@ -225,7 +225,8 @@ const status = t => { $('status').textContent = t; $('status').hidden = !t; };
 let camps = [], alerts = [], nwsFeatures = [], trail = null, places = [];
 const TH_URL = 'trailheads.json';  // SHTA trailhead info + locations, built by tools/build_trailheads.py
 const DATA_URL = 'sht-data.json';   // cleaned trail line, spurs, campsites and trailhead miles (keep next to this page)
-const TRAIL_COLOR = 'hsl(11, 89%, 49%)';
+const TRAIL_COLOR = '#1767c9';   // SHT blue blaze (main trail)
+const SPUR_COLOR = '#ffffff';    // white blaze (spur trails)
 // package-hold sign drawn to match the style's sign icons (rounded square, white border, white symbol)
 const PKG_ICON = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
   <rect x="3" y="3" width="54" height="54" rx="10" fill="#c27c1a" stroke="#fff" stroke-width="4"/>
@@ -258,6 +259,7 @@ map.addControl(new mapboxgl.ScaleControl({unit: 'imperial'}), 'bottom-right');
 map.on('load', async () => {
   // the style's own campsite layer is replaced by the cleaned campsites below (same symbology)
   if (map.getLayer('sht-points')) map.setLayoutProperty('sht-points', 'visibility', 'none');
+  if (map.getLayer('sht-trail')) map.setPaintProperty('sht-trail', 'line-color', TRAIL_COLOR);   // blue-blaze color overrides the Studio color
   mapReady = true;
   addWeather();
   loadStreams();
@@ -297,8 +299,11 @@ function useTrailData(d, ths = []) {
   for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + milesBetween(line[i - 1], line[i]) * scale);
   trail = {line, cum, total: cum[cum.length - 1]};
   map.addSource('spurs', {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'MultiLineString', coordinates: d.spurs}}});
+  // white-blaze spurs: a thin dark casing underneath so the white dashes show on light ground
+  map.addLayer({id: 'spurs-casing', type: 'line', source: 'spurs', slot: 'middle', layout: {'line-cap': 'round'},
+    paint: {'line-color': '#3a3a3a', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2.2, 14, 4.5], 'line-opacity': 0.55, 'line-emissive-strength': 1}});
   map.addLayer({id: 'spurs', type: 'line', source: 'spurs', slot: 'middle', layout: {'line-cap': 'round'},
-    paint: {'line-color': TRAIL_COLOR, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.2, 14, 2.5], 'line-dasharray': [1.5, 1.5], 'line-opacity': 0.85, 'line-emissive-strength': 1}});
+    paint: {'line-color': SPUR_COLOR, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.2, 14, 2.5], 'line-dasharray': [1.5, 1.5], 'line-emissive-strength': 1}});
   addMileMarkers();
   // SHTA's own trailhead names go first, so conditions that use them match
   places = ths.filter(t => t.mile != null).map(t => ({name: t.name, mile: t.mile, c: t.c, kind: 'trailhead'})).concat(d.places).concat(d.campsites.filter(c => c.name).map(c => ({name: c.name, mile: c.mile, c: c.c, kind: 'campsite'})));
@@ -697,7 +702,7 @@ loadHrrrMeta(); setInterval(loadHrrrMeta, 30 * 60e3);
 loadNws(); setInterval(loadNws, 10 * 60e3);
 
 // ---- Trailhead sign: one board open at a time ----
-const LAYERS = {miles: ['miles-5', 'miles-1'], camps: ['camps'], alerts: ['camps-alert'], condsec: ['cond-hl'], spurs: ['spurs'], streams: ['streams', 'streams-hit'], pkg: ['pkg'], radar: ['radar'], hrrr: ['hrrr'], nws: ['nws-fill', 'nws-line'], 'sht-trailheads-1': ['sht-trailheads-1']};
+const LAYERS = {miles: ['miles-5', 'miles-1'], camps: ['camps'], alerts: ['camps-alert'], condsec: ['cond-hl'], spurs: ['spurs-casing', 'spurs'], streams: ['streams', 'streams-hit'], pkg: ['pkg'], radar: ['radar'], hrrr: ['hrrr'], nws: ['nws-fill', 'nws-line'], 'sht-trailheads-1': ['sht-trailheads-1']};
 function syncVis() {
   document.querySelectorAll('input[data-l]').forEach(cb => {
     (LAYERS[cb.dataset.l] || [cb.dataset.l]).forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', cb.checked ? 'visible' : 'none'));
