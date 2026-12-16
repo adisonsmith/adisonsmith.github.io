@@ -198,8 +198,7 @@ body{color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
       </details>
         </div>
         <div class="sec" data-sec="wx" hidden>
-      <label class="lyr"><input type="checkbox" data-l="radar"><span class="sw radar"></span><span>Live radar<small id="radarInfo">NEXRAD mosaic, past hour</small></span></label>
-      <div class="hctl" id="radarCtl" hidden><div class="hrow"><button type="button" class="play" id="radarPlay" aria-label="Pause radar loop">❚❚</button><label for="radarFr">Time <output id="radarLbl">–</output></label></div><input type="range" id="radarFr" min="0" max="0" step="1" value="0"></div>
+      <label class="lyr"><input type="checkbox" data-l="radar"><span class="sw radar"></span><span>Live radar<small id="radarInfo">NEXRAD mosaic, every 5 min</small></span></label>
       <label class="lyr"><input type="checkbox" data-l="hrrr"><span class="sw radar"></span><span>Forecast radar<small id="hrrrInfo">HRRR model, next 18 hours</small></span></label>
       <div class="hctl" id="hrrrCtl" hidden><div class="hrow"><button type="button" class="play" id="hrrrPlay" aria-label="Pause forecast loop">❚❚</button><label for="hrrrHr">Hour <output id="hrrrLbl">+0 h</output></label></div><input type="range" id="hrrrHr" min="0" max="18" step="1" value="0"></div>
       <label class="lyr"><input type="checkbox" data-l="nws" checked><span class="sw nwsw"></span><span>NWS alerts<small id="nwsSum">Checking…</small></span></label>
@@ -611,17 +610,18 @@ function addWeather() {
   map.addSource('nws', {type: 'geojson', data: {type: 'FeatureCollection', features: nwsFeatures}});
   map.addLayer({id: 'nws-fill', type: 'fill', source: 'nws', slot: 'middle', paint: {'fill-color': '#d97706', 'fill-opacity': 0.18, 'fill-emissive-strength': 1}});
   map.addLayer({id: 'nws-line', type: 'line', source: 'nws', slot: 'middle', paint: {'line-color': '#d97706', 'line-width': 2, 'line-dasharray': [2, 1.5], 'line-emissive-strength': 1}});
-  for (const L of Object.values(loops)) if (L.next) setFrames(L, L.next, L.name === 'radar' ? 'last' : 'index');
+  map.addSource('radar', {type: 'raster', tileSize: 256, attribution: 'Radar: IEM', tiles: [`${IEM}/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png`]});
+  map.addLayer({id: 'radar', type: 'raster', source: 'radar', slot: 'middle', layout: {visibility: 'none'}, paint: {'raster-opacity': 0.65}}, map.getLayer('nws-fill') ? 'nws-fill' : undefined);
+  for (const L of Object.values(loops)) if (L.next) setFrames(L, L.next, 'index');
   syncVis();
 }
-// ---- radar loops: every frame is its own raster layer, kept loaded at opacity 0 and shown one at a time,
+// ---- forecast radar loop: every frame is its own raster layer, kept loaded at opacity 0 and shown one at a time,
 // so playback never flashes blank. Frames load only while their checkbox is on. ----
 const SMALL = matchMedia('(max-width: 600px)').matches;          // fewer frames on phones
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;  // don't auto-play for reduced motion
 const RADAR_OPACITY = 0.65;
 const stamp = d => d.toISOString().replace(/[-:T]/g, '').slice(0, 12);   // YYYYMMDDHHMM, UTC
 const loops = {
-  radar: {name: 'radar', what: 'radar loop', attr: 'Radar: IEM', ms: 500, hold: 1500, slider: 'radarFr', out: 'radarLbl', btn: 'radarPlay'},
   hrrr: {name: 'hrrr', what: 'forecast loop', attr: 'HRRR: IEM', ms: 800, hold: 1500, slider: 'hrrrHr', out: 'hrrrLbl', btn: 'hrrrPlay'},
 };
 for (const L of Object.values(loops)) Object.assign(L, {keys: [], labels: [], i: 0, shown: null, timer: null, wait: 0, want: !CALM, next: null});
@@ -683,23 +683,14 @@ function loopVis() {
     setPlaying(L);
   }
 }
-// live radar: the past hour of the NEXRAD mosaic, one frame per 5 min (10 on phones), by fixed timestamp so the
-// browser caches each frame and a refresh only downloads the newest one
+// live radar: the current NEXRAD mosaic; the ?t= timestamp makes the browser fetch fresh tiles every 5 minutes
 async function refreshRadar() {
-  let t;
   try {
     const j = await fetch(`${IEM}/data/gis/images/4326/USCOMP/n0q_0.json`).then(r => r.json());
-    t = new Date(j.meta.valid);
-  } catch (e) { console.warn('radar meta', e); return; }
-  t = new Date(Math.floor(t.getTime() / 300e3) * 300e3);
-  const step = SMALL ? 10 : 5, n = 60 / step + 1, frames = [];
-  for (let k = n - 1; k >= 0; k--) {
-    const d = new Date(t.getTime() - k * step * 60e3), ts = stamp(d);
-    frames.push({key: ts, url: `${IEM}/c/tile.py/1.0.0/ridge::USCOMP-N0Q-${ts}/{z}/{x}/{y}.png`, label: fmtTime(d) + (k ? '' : ' (latest)')});
-  }
-  $('radarInfo').textContent = 'NEXRAD mosaic, past hour to ' + fmtTime(t);
-  const L = loops.radar;
-  setFrames(L, frames, !L.keys.length || L.i === L.keys.length - 1 ? 'last' : 'key');
+    $('radarInfo').textContent = 'NEXRAD mosaic as of ' + fmtTime(new Date(j.meta.valid));
+  } catch (e) { console.warn('radar meta', e); }
+  const src = mapReady && map.getSource('radar');
+  if (src) src.setTiles([`${IEM}/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png?t=${Date.now()}`]);
 }
 // forecast radar: HRRR simulated reflectivity, +0 to +18 h (every 2 h on phones)
 function hrrrFrames() {
@@ -777,7 +768,6 @@ map.on('click', 'nws-fill', e => {
 // one radar layer at a time
 document.querySelectorAll('input[data-l="radar"], input[data-l="hrrr"]').forEach(cb => cb.addEventListener('change', () => {
   if (cb.checked) { const other = document.querySelector(`input[data-l="${cb.dataset.l === 'radar' ? 'hrrr' : 'radar'}"]`); other.checked = false; }
-  $('radarCtl').hidden = !document.querySelector('input[data-l="radar"]').checked;
   $('hrrrCtl').hidden = !document.querySelector('input[data-l="hrrr"]').checked;
   syncVis();
 }));
@@ -786,8 +776,8 @@ loadHrrrMeta(); setInterval(loadHrrrMeta, 30 * 60e3);
 loadNws(); setInterval(loadNws, 10 * 60e3);
 
 // ---- Trailhead sign: one board open at a time ----
-// radar and hrrr frames are shown and hidden by loopVis
-const LAYERS = {miles: ['miles-5', 'miles-1'], camps: ['camps'], alerts: ['camps-alert'], condsec: ['cond-hl'], spurs: ['spurs-casing', 'spurs'], streams: ['streams', 'streams-hit'], pkg: ['pkg'], radar: [], hrrr: [], nws: ['nws-fill', 'nws-line'], 'sht-trailheads-1': ['sht-trailheads-1']};
+// forecast (hrrr) frames are shown and hidden by loopVis
+const LAYERS = {miles: ['miles-5', 'miles-1'], camps: ['camps'], alerts: ['camps-alert'], condsec: ['cond-hl'], spurs: ['spurs-casing', 'spurs'], streams: ['streams', 'streams-hit'], pkg: ['pkg'], radar: ['radar'], hrrr: [], nws: ['nws-fill', 'nws-line'], 'sht-trailheads-1': ['sht-trailheads-1']};
 function syncVis() {
   document.querySelectorAll('input[data-l]').forEach(cb => {
     (LAYERS[cb.dataset.l] || [cb.dataset.l]).forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', cb.checked ? 'visible' : 'none'));
