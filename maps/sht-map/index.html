@@ -124,6 +124,10 @@ body{color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
 .hctl[hidden]{display:none}
 .hctl input{width:100%;accent-color:var(--lake)}
 .hctl output{font-weight:600;color:#22282a}
+.hrow{display:flex;align-items:center;gap:8px}
+.play{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid #b9c2bd;background:#fff;color:#22282a;font-size:11px;line-height:1;cursor:pointer;padding:0}
+.play:hover{background:#eef2ef}
+.play:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
 #nwsList{margin:0 0 4px 48px;padding:0;list-style:none;font-size:12.5px}
 #nwsList li{padding:3px 0;border-top:1px dashed rgba(0,0,0,.2)}
 #nwsList b{color:#9a3412}
@@ -194,9 +198,10 @@ body{color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
       </details>
         </div>
         <div class="sec" data-sec="wx" hidden>
-      <label class="lyr"><input type="checkbox" data-l="radar"><span class="sw radar"></span><span>Live radar<small id="radarInfo">NEXRAD mosaic, every 5 min</small></span></label>
+      <label class="lyr"><input type="checkbox" data-l="radar"><span class="sw radar"></span><span>Live radar<small id="radarInfo">NEXRAD mosaic, past hour</small></span></label>
+      <div class="hctl" id="radarCtl" hidden><div class="hrow"><button type="button" class="play" id="radarPlay" aria-label="Pause radar loop">❚❚</button><label for="radarFr">Time <output id="radarLbl">–</output></label></div><input type="range" id="radarFr" min="0" max="0" step="1" value="0"></div>
       <label class="lyr"><input type="checkbox" data-l="hrrr"><span class="sw radar"></span><span>Forecast radar<small id="hrrrInfo">HRRR model, next 18 hours</small></span></label>
-      <div class="hctl" id="hrrrCtl" hidden><label for="hrrrHr">Hour <output id="hrrrLbl">+0 h</output></label><input type="range" id="hrrrHr" min="0" max="18" step="1" value="0"></div>
+      <div class="hctl" id="hrrrCtl" hidden><div class="hrow"><button type="button" class="play" id="hrrrPlay" aria-label="Pause forecast loop">❚❚</button><label for="hrrrHr">Hour <output id="hrrrLbl">+0 h</output></label></div><input type="range" id="hrrrHr" min="0" max="18" step="1" value="0"></div>
       <label class="lyr"><input type="checkbox" data-l="nws" checked><span class="sw nwsw"></span><span>NWS alerts<small id="nwsSum">Checking…</small></span></label>
       <ul id="nwsList"></ul>
       <p class="src">Radar and HRRR: <a href="https://mesonet.agron.iastate.edu/ogc/">Iowa Environmental Mesonet</a>. Alerts: <a href="https://www.weather.gov/dlh/">National Weather Service</a>.</p>
@@ -603,40 +608,119 @@ async function loadConditions() {
 const fmtTime = d => d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
 const fmtDay = d => d.toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'});
 function addWeather() {
-  map.addSource('radar', {type: 'raster', tileSize: 256, attribution: 'Radar: IEM', tiles: [`${IEM}/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png`]});
-  map.addLayer({id: 'radar', type: 'raster', source: 'radar', slot: 'middle', layout: {visibility: 'none'}, paint: {'raster-opacity': 0.65}});
-  map.addSource('hrrr', {type: 'raster', tileSize: 256, attribution: 'HRRR: IEM', tiles: [`${IEM}/cache/tile.py/1.0.0/hrrr::REFD-F0000-0/{z}/{x}/{y}.png`]});
-  map.addLayer({id: 'hrrr', type: 'raster', source: 'hrrr', slot: 'middle', layout: {visibility: 'none'}, paint: {'raster-opacity': 0.65}});
   map.addSource('nws', {type: 'geojson', data: {type: 'FeatureCollection', features: nwsFeatures}});
   map.addLayer({id: 'nws-fill', type: 'fill', source: 'nws', slot: 'middle', paint: {'fill-color': '#d97706', 'fill-opacity': 0.18, 'fill-emissive-strength': 1}});
   map.addLayer({id: 'nws-line', type: 'line', source: 'nws', slot: 'middle', paint: {'line-color': '#d97706', 'line-width': 2, 'line-dasharray': [2, 1.5], 'line-emissive-strength': 1}});
-  if (hrrrInit) setHrrr();
+  for (const L of Object.values(loops)) if (L.next) setFrames(L, L.next, L.name === 'radar' ? 'last' : 'index');
   syncVis();
 }
+// ---- radar loops: every frame is its own raster layer, kept loaded at opacity 0 and shown one at a time,
+// so playback never flashes blank. Frames load only while their checkbox is on. ----
+const SMALL = matchMedia('(max-width: 600px)').matches;          // fewer frames on phones
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;  // don't auto-play for reduced motion
+const RADAR_OPACITY = 0.65;
+const stamp = d => d.toISOString().replace(/[-:T]/g, '').slice(0, 12);   // YYYYMMDDHHMM, UTC
+const loops = {
+  radar: {name: 'radar', what: 'radar loop', attr: 'Radar: IEM', ms: 500, hold: 1500, slider: 'radarFr', out: 'radarLbl', btn: 'radarPlay'},
+  hrrr: {name: 'hrrr', what: 'forecast loop', attr: 'HRRR: IEM', ms: 800, hold: 1500, slider: 'hrrrHr', out: 'hrrrLbl', btn: 'hrrrPlay'},
+};
+for (const L of Object.values(loops)) Object.assign(L, {keys: [], labels: [], i: 0, shown: null, timer: null, wait: 0, want: !CALM, next: null});
+const loopOn = L => !!document.querySelector(`input[data-l="${L.name}"]`)?.checked;
+const fid = (L, k) => `${L.name}-${k}`;
+// frames: [{key, url, label}] oldest first. pick: 'last' = newest frame, 'key' = same frame as before, 'index' = same position
+function setFrames(L, frames, pick) {
+  L.next = frames;
+  if (!mapReady || !frames.length) return;
+  const cur = L.keys[L.i], want = new Set(frames.map(f => f.key)), vis = loopOn(L) ? 'visible' : 'none';
+  for (const k of L.keys) if (!want.has(k)) { const id = fid(L, k); if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id); }
+  for (const f of frames) {
+    const id = fid(L, f.key);
+    if (map.getSource(id)) continue;
+    map.addSource(id, {type: 'raster', tileSize: 256, attribution: L.attr, tiles: [f.url]});
+    map.addLayer({id, type: 'raster', source: id, slot: 'middle', layout: {visibility: vis},
+      paint: {'raster-opacity': 0, 'raster-opacity-transition': {duration: 0}, 'raster-fade-duration': 0}}, map.getLayer('nws-fill') ? 'nws-fill' : undefined);
+  }
+  L.keys = frames.map(f => f.key); L.labels = frames.map(f => f.label);
+  $(L.slider).max = L.keys.length - 1;
+  const last = L.keys.length - 1;
+  showFrame(L, pick === 'last' ? last : pick === 'key' && L.keys.includes(cur) ? L.keys.indexOf(cur) : Math.min(L.i, last));
+  setPlaying(L);
+}
+function showFrame(L, i) {
+  L.i = i;
+  const id = fid(L, L.keys[i]);
+  if (L.shown && L.shown !== id && map.getLayer(L.shown)) map.setPaintProperty(L.shown, 'raster-opacity', 0);
+  if (map.getLayer(id)) map.setPaintProperty(id, 'raster-opacity', RADAR_OPACITY);
+  L.shown = id;
+  $(L.slider).value = i; $(L.out).textContent = L.labels[i] || '';
+}
+function schedule(L, ms) { clearTimeout(L.timer); L.timer = L.playing ? setTimeout(() => advance(L), ms) : null; }
+function advance(L) {
+  if (!L.playing || !L.keys.length) return;
+  const n = (L.i + 1) % L.keys.length, id = fid(L, L.keys[n]);
+  // hold the current frame (up to 2 s) until the next one's tiles are in, e.g. right after a pan or zoom
+  if (map.getSource(id) && !map.isSourceLoaded(id) && L.wait++ < 8) return schedule(L, 250);
+  L.wait = 0; showFrame(L, n);
+  schedule(L, n === L.keys.length - 1 ? L.hold : L.ms);   // linger on the newest frame
+}
+// plays when the person wants it AND the layer is on AND the tab is visible
+function setPlaying(L) {
+  L.playing = L.want && loopOn(L) && !document.hidden && L.keys.length > 1;
+  const b = $(L.btn);
+  b.textContent = L.want ? '❚❚' : '▶';
+  b.setAttribute('aria-label', (L.want ? 'Pause ' : 'Play ') + L.what);
+  if (L.playing) { if (!L.timer) schedule(L, L.ms); } else schedule(L, 0);
+}
+for (const L of Object.values(loops)) {
+  $(L.btn).onclick = () => { L.want = !L.want; setPlaying(L); };
+  $(L.slider).addEventListener('input', e => { L.want = false; setPlaying(L); showFrame(L, +e.target.value); });   // dragging pauses
+}
+document.addEventListener('visibilitychange', () => Object.values(loops).forEach(setPlaying));
+function loopVis() {
+  for (const L of Object.values(loops)) {
+    const vis = loopOn(L) ? 'visible' : 'none';
+    for (const k of L.keys) { const id = fid(L, k); if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis); }
+    setPlaying(L);
+  }
+}
+// live radar: the past hour of the NEXRAD mosaic, one frame per 5 min (10 on phones), by fixed timestamp so the
+// browser caches each frame and a refresh only downloads the newest one
 async function refreshRadar() {
+  let t;
   try {
     const j = await fetch(`${IEM}/data/gis/images/4326/USCOMP/n0q_0.json`).then(r => r.json());
-    $('radarInfo').textContent = 'NEXRAD mosaic as of ' + fmtTime(new Date(j.meta.valid));
-  } catch (e) { console.warn('radar meta', e); }
-  const src = mapReady && map.getSource('radar');
-  if (src) src.setTiles([`${IEM}/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png?t=${Date.now()}`]);
+    t = new Date(j.meta.valid);
+  } catch (e) { console.warn('radar meta', e); return; }
+  t = new Date(Math.floor(t.getTime() / 300e3) * 300e3);
+  const step = SMALL ? 10 : 5, n = 60 / step + 1, frames = [];
+  for (let k = n - 1; k >= 0; k--) {
+    const d = new Date(t.getTime() - k * step * 60e3), ts = stamp(d);
+    frames.push({key: ts, url: `${IEM}/c/tile.py/1.0.0/ridge::USCOMP-N0Q-${ts}/{z}/{x}/{y}.png`, label: fmtTime(d) + (k ? '' : ' (latest)')});
+  }
+  $('radarInfo').textContent = 'NEXRAD mosaic, past hour to ' + fmtTime(t);
+  const L = loops.radar;
+  setFrames(L, frames, !L.keys.length || L.i === L.keys.length - 1 ? 'last' : 'key');
+}
+// forecast radar: HRRR simulated reflectivity, +0 to +18 h (every 2 h on phones)
+function hrrrFrames() {
+  const run = hrrrInit ? stamp(hrrrInit) : '0', frames = [];
+  for (let h = 0; h <= 18; h += SMALL ? 2 : 1) {
+    const valid = hrrrInit ? new Date(hrrrInit.getTime() + h * 3600e3) : null;
+    frames.push({key: `${run}-${h}`, url: `${IEM}/cache/tile.py/1.0.0/hrrr::REFD-F${String(h * 60).padStart(4, '0')}-${run}/{z}/{x}/{y}.png`,
+      label: `+${h} h` + (valid ? ` · ${fmtDay(valid)}` : '')});
+  }
+  setFrames(loops.hrrr, frames, 'index');
 }
 async function loadHrrrMeta() {
   try {
     const j = await fetch(`${IEM}/data/gis/images/4326/hrrr/refd_0000.json`).then(r => r.json());
-    hrrrInit = new Date(j.model_init_utc);
+    const init = new Date(j.model_init_utc);
+    if (hrrrInit && init.getTime() === hrrrInit.getTime() && loops.hrrr.keys.length) return;   // same run, nothing to reload
+    hrrrInit = init;
     $('hrrrInfo').textContent = 'HRRR run from ' + fmtTime(hrrrInit) + ', next 18 hours';
-    setHrrr();
-  } catch (e) { console.warn('hrrr meta', e); }
+  } catch (e) { console.warn('hrrr meta', e); if (loops.hrrr.keys.length) return; }
+  hrrrFrames();
 }
-function setHrrr() {
-  const h = +$('hrrrHr').value, src = mapReady && map.getSource('hrrr');
-  const run = hrrrInit ? hrrrInit.toISOString().replace(/[-:T]/g, '').slice(0, 12) : '0';
-  const valid = hrrrInit ? new Date(hrrrInit.getTime() + h * 3600e3) : null;
-  $('hrrrLbl').textContent = `+${h} h` + (valid ? ` · ${fmtDay(valid)}` : '');
-  if (src) src.setTiles([`${IEM}/cache/tile.py/1.0.0/hrrr::REFD-F${String(h * 60).padStart(4, '0')}-${run}/{z}/{x}/{y}.png`]);
-}
-$('hrrrHr').addEventListener('input', setHrrr);
 // point-in-polygon for NWS alert areas
 function inRing(pt, ring) {
   let ins = false;
@@ -693,6 +777,7 @@ map.on('click', 'nws-fill', e => {
 // one radar layer at a time
 document.querySelectorAll('input[data-l="radar"], input[data-l="hrrr"]').forEach(cb => cb.addEventListener('change', () => {
   if (cb.checked) { const other = document.querySelector(`input[data-l="${cb.dataset.l === 'radar' ? 'hrrr' : 'radar'}"]`); other.checked = false; }
+  $('radarCtl').hidden = !document.querySelector('input[data-l="radar"]').checked;
   $('hrrrCtl').hidden = !document.querySelector('input[data-l="hrrr"]').checked;
   syncVis();
 }));
@@ -701,11 +786,13 @@ loadHrrrMeta(); setInterval(loadHrrrMeta, 30 * 60e3);
 loadNws(); setInterval(loadNws, 10 * 60e3);
 
 // ---- Trailhead sign: one board open at a time ----
-const LAYERS = {miles: ['miles-5', 'miles-1'], camps: ['camps'], alerts: ['camps-alert'], condsec: ['cond-hl'], spurs: ['spurs-casing', 'spurs'], streams: ['streams', 'streams-hit'], pkg: ['pkg'], radar: ['radar'], hrrr: ['hrrr'], nws: ['nws-fill', 'nws-line'], 'sht-trailheads-1': ['sht-trailheads-1']};
+// radar and hrrr frames are shown and hidden by loopVis
+const LAYERS = {miles: ['miles-5', 'miles-1'], camps: ['camps'], alerts: ['camps-alert'], condsec: ['cond-hl'], spurs: ['spurs-casing', 'spurs'], streams: ['streams', 'streams-hit'], pkg: ['pkg'], radar: [], hrrr: [], nws: ['nws-fill', 'nws-line'], 'sht-trailheads-1': ['sht-trailheads-1']};
 function syncVis() {
   document.querySelectorAll('input[data-l]').forEach(cb => {
     (LAYERS[cb.dataset.l] || [cb.dataset.l]).forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', cb.checked ? 'visible' : 'none'));
   });
+  loopVis();
 }
 document.querySelectorAll('input[data-l]').forEach(cb => cb.addEventListener('change', syncVis));
 $('pkgIco').src = PKG_ICON;
