@@ -108,7 +108,7 @@ body{color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
 .ico{display:block;width:auto}.ico[hidden]{visibility:hidden;display:block}
 .glow{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,rgba(255,176,0,.85) 0,rgba(255,176,0,.45) 40%,rgba(255,176,0,0) 70%)}
 .glowline{width:22px;height:11px;border-radius:6px;background:rgba(255,166,0,.6);filter:blur(1.2px);box-shadow:inset 0 0 0 3.5px rgba(255,255,255,0)}
-.trl{width:22px;height:4px;border-radius:2px;background:#1767c9}
+.trl{width:22px;height:4px;border-radius:2px;background:hsl(11,89%,49%)}
 .spr{width:22px;height:4px;background:repeating-linear-gradient(90deg,#fff 0 4px,transparent 4px 7px),#4a4a4a;border-radius:2px}
 .mm{font:600 9.5px/1 Archivo,sans-serif;color:#1d2421;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff;margin-left:-6px}
 .seclink{all:unset;cursor:pointer;color:var(--lake);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
@@ -225,7 +225,7 @@ const status = t => { $('status').textContent = t; $('status').hidden = !t; };
 let camps = [], alerts = [], nwsFeatures = [], trail = null, places = [];
 const TH_URL = 'trailheads.json';  // SHTA trailhead info + locations, built by tools/build_trailheads.py
 const DATA_URL = 'sht-data.json';   // cleaned trail line, spurs, campsites and trailhead miles (keep next to this page)
-const TRAIL_COLOR = '#1767c9';   // SHT blue blaze (main trail)
+const TRAIL_COLOR = 'hsl(11, 89%, 49%)';   // main trail, as set in Studio (sht-trail)
 const SPUR_COLOR = '#ffffff';    // white blaze (spur trails)
 // package-hold sign drawn to match the style's sign icons (rounded square, white border, white symbol)
 const PKG_ICON = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
@@ -259,7 +259,6 @@ map.addControl(new mapboxgl.ScaleControl({unit: 'imperial'}), 'bottom-right');
 map.on('load', async () => {
   // the style's own campsite layer is replaced by the cleaned campsites below (same symbology)
   if (map.getLayer('sht-points')) map.setLayoutProperty('sht-points', 'visibility', 'none');
-  if (map.getLayer('sht-trail')) map.setPaintProperty('sht-trail', 'line-color', TRAIL_COLOR);   // blue-blaze color overrides the Studio color
   mapReady = true;
   addWeather();
   loadStreams();
