@@ -291,6 +291,10 @@ def fetch_parks():
             if not g or g["type"] not in ("Polygon", "MultiPolygon"):
                 continue
             polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
+            # a few Met Council records have empty or degenerate rings
+            polys = [poly for poly in polys if poly and len(poly[0]) >= 4]
+            if not polys:
+                continue
             xs = [p[0] for poly in polys for p in poly[0]]
             ys = [p[1] for poly in polys for p in poly[0]]
             p = f["properties"]
