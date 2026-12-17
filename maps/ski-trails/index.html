@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Cities Cross-Country Ski Trails | Adison Smith</title>
+<meta name="description" content="Map of cross-country ski trails in the Twin Cities 7-county metro, from Three Rivers Park District, Dakota County and OpenStreetMap data.">
+<link href="https://cdn.jsdelivr.net/npm/mapbox-gl@3.36.1/dist/mapbox-gl.css" rel="stylesheet">
+<style>
+:root{--ink:#14202b;--muted:#5b6672;--classic:#1f6fd1;--skate:#d1342f;--both:#7b3fbf;--other:#8a939c}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+#map{position:absolute;inset:0}
+#panel{position:absolute;top:12px;left:12px;width:250px;max-height:calc(100% - 48px);overflow:auto;
+  background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.25);padding:14px 16px}
+#panel h1{font-size:17px;line-height:1.2;margin:0 0 4px}
+#panel .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+#panel h2{font-size:12px;margin:12px 0 4px;color:var(--muted);font-weight:600}
+.sw{display:inline-block;width:20px;height:4px;border-radius:2px;margin-right:8px;vertical-align:middle}
+.row{display:flex;align-items:center;margin:3px 0}
+label.row{cursor:pointer}label.row input{margin:0 8px 0 0;width:16px;height:16px}
+#stats{font-size:13px;color:var(--muted);margin-top:12px}
+#status{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);background:#fff;
+  padding:8px 14px;border-radius:6px;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.mapboxgl-popup-content{font-size:13px;line-height:1.5}
+#toggle{display:none}
+@media (max-width:600px){
+  #panel{top:auto;bottom:0;left:0;right:0;width:auto;max-height:45%;border-radius:12px 12px 0 0}
+  #panel.closed > :not(#toggle){display:none}
+  #toggle{display:block;position:absolute;top:6px;right:10px;border:0;background:none;font-size:13px;color:var(--classic);padding:8px}
+}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <button id="toggle" type="button">Hide</button>
+  <h1>Twin Cities cross-country ski trails</h1>
+  <p class="sub">7-county metro. Click a trail for details.</p>
+  <h2>Grooming</h2>
+  <div class="row"><span class="sw" style="background:var(--both)"></span>Classic + skate</div>
+  <div class="row"><span class="sw" style="background:var(--classic)"></span>Classic only</div>
+  <div class="row"><span class="sw" style="background:var(--skate)"></span>Skate only</div>
+  <div class="row"><span class="sw" style="background:var(--other)"></span>Not specified</div>
+  <h2>Data</h2>
+  <label class="row"><input type="checkbox" id="f-TRPD" checked>Three Rivers Park District</label>
+  <label class="row"><input type="checkbox" id="f-DAKOTA" checked>Dakota County Parks</label>
+  <label class="row"><input type="checkbox" id="f-OSM" checked>OpenStreetMap</label>
+  <label class="row"><input type="checkbox" id="f-dup">OSM lines inside Three Rivers / Dakota parks</label>
+  <label class="row"><input type="checkbox" id="f-shared" checked>Shared hike/snowshoe trails (faded)</label>
+  <div id="stats"></div>
+</div>
+<div id="status">Loading trails…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mapbox-gl@3.36.1/dist/mapbox-gl.js"></script>
+<script>
+{
+const TOKEN = 'pk.eyJ1IjoiYWRpc29uc21pdGgiLCJhIjoiY211cHh3Z2h4MDQyYTJ6b2U5YTIzZ3BiaiJ9.nyARyi4dusMyCP1uGqVAtQ';
+const DATA_URL = 'ski-trails.geojson';  // built by tools/metro_ski_trails.py (GitHub Action, weekly)
+const COLORS = {'classic+skate': '#7b3fbf', classic: '#1f6fd1', skate: '#d1342f', other: '#8a939c'};
+const SOURCES = {TRPD: 'Three Rivers Park District', DAKOTA: 'Dakota County Parks', OSM: 'OpenStreetMap'};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const status = t => { $('status').textContent = t; $('status').hidden = !t; };
+let data = null;
+
+mapboxgl.accessToken = TOKEN;
+const map = new mapboxgl.Map({container: 'map', style: 'mapbox://styles/mapbox/outdoors-v12',
+  center: [-93.27, 44.97], zoom: 9});
+map.addControl(new mapboxgl.NavigationControl(), 'top-right');
+map.addControl(new mapboxgl.ScaleControl({unit: 'imperial'}), 'bottom-right');
+
+const visible = f => {
+  const p = f.properties;
+  if (!$('f-' + p.source)?.checked) return false;
+  if (p.overlaps_agency_data && !$('f-dup').checked) return false;
+  if (p.shared_use && !$('f-shared').checked) return false;
+  return true;
+};
+
+function filterExpr() {
+  const srcs = Object.keys(SOURCES).filter(s => $('f-' + s).checked);
+  const f = ['all', ['in', ['get', 'source'], ['literal', srcs]]];
+  if (!$('f-dup').checked) f.push(['!=', ['get', 'overlaps_agency_data'], true]);
+  if (!$('f-shared').checked) f.push(['!=', ['get', 'shared_use'], true]);
+  return f;
+}
+
+function updateStats() {
+  if (!data) return;
+  const shown = data.features.filter(visible);
+  const km = shown.reduce((s, f) => s + (f.properties.length_m || 0), 0) / 1000;
+  const parks = new Set(shown.map(f => f.properties.park_name || f.properties.park).filter(Boolean));
+  $('stats').innerHTML = `<b>${km.toLocaleString(undefined, {maximumFractionDigits: 0})} km</b> (${(km * 0.621371).toFixed(0)} mi) in ${parks.size} parks shown` +
+    (data.updated ? `<br>Data updated ${esc(data.updated)}` : '');
+}
+
+map.on('load', async () => {
+  try {
+    data = await fetch(DATA_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  } catch (e) {
+    status('Trail data has not been built yet.'); console.error(e); return;
+  }
+  status('');
+  map.addSource('ski', {type: 'geojson', data});
+  map.addLayer({id: 'ski', type: 'line', source: 'ski', filter: filterExpr(),
+    layout: {'line-cap': 'round', 'line-join': 'round'},
+    paint: {
+      'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.6, 13, 3, 16, 5],
+      'line-color': ['match', ['coalesce', ['get', 'technique'], 'other'],
+        'classic+skate', COLORS['classic+skate'], 'classic', COLORS.classic, 'skate', COLORS.skate, COLORS.other],
+      'line-opacity': ['case', ['==', ['get', 'shared_use'], true], 0.55, 1]
+    }});
+  const b = new mapboxgl.LngLatBounds();
+  data.features.forEach(f => {
+    const g = f.geometry; if (!g) return;
+    (g.type === 'LineString' ? [g.coordinates] : g.coordinates).forEach(l => l.forEach(c => b.extend(c)));
+  });
+  if (!b.isEmpty()) map.fitBounds(b, {padding: 40, duration: 0});
+  updateStats();
+
+  map.on('click', 'ski', e => {
+    const p = e.features[0].properties;
+    const yes = v => v === true || v === 'true' ? 'Yes' : v === false || v === 'false' ? 'No' : v;
+    const rows = [
+      ['Trail', p.trail_name], ['Park', p.park_name || p.park], ['Managed by', p.park_agency || p.agency],
+      ['Grooming', p.technique], ['Lit', yes(p.lit)], ['Snowmaking', yes(p.snowmaking)],
+      ['Shared use', yes(p.shared_use)], ['Segment', p.length_m ? (p.length_m / 1000).toFixed(2) + ' km' : null],
+      ['Source', SOURCES[p.source] || p.source]
+    ].filter(([, v]) => v !== null && v !== undefined && v !== '' && v !== 'null');
+    new mapboxgl.Popup({maxWidth: '260px'}).setLngLat(e.lngLat)
+      .setHTML(rows.map(([k, v]) => `<b>${esc(k)}:</b> ${esc(v)}`).join('<br>')).addTo(map);
+  });
+  map.on('mouseenter', 'ski', () => map.getCanvas().style.cursor = 'pointer');
+  map.on('mouseleave', 'ski', () => map.getCanvas().style.cursor = '');
+});
+
+document.querySelectorAll('#panel input').forEach(cb => cb.addEventListener('change', () => {
+  if (map.getLayer('ski')) map.setFilter('ski', filterExpr());
+  updateStats();
+}));
+$('toggle').addEventListener('click', () => {
+  const closed = $('panel').classList.toggle('closed');
+  $('toggle').textContent = closed ? 'Show legend' : 'Hide';
+});
+}
+</script>
+</body>
+</html>
