@@ -49,7 +49,14 @@ OVERPASS_ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
 ]
+
+# 7-county metro bounding box (S, W, N, E), Overpass order
+BBOX = (44.47, -94.02, 45.42, -92.73)
+
+COUNTIES_URL = ("https://tigerweb.geo.census.gov/arcgis/rest/services/"
+                "TIGERweb/State_County/MapServer/1/query")
 
 ARCGIS_SOURCES = [
     {
@@ -201,25 +208,49 @@ def fetch_arcgis(src):
     return feats
 
 
+def fetch_counties():
+    """7-county outlines from Census TIGERweb (simplified to ~50 m)."""
+    codes = ",".join(f"'{c}'" for c in METRO_COUNTY_CODES)
+    js = http_get(COUNTIES_URL, {
+        "where": f"STATE='27' AND COUNTY IN ({codes})", "outFields": "COUNTY",
+        "outSR": 4326, "maxAllowableOffset": 0.0005, "geometryPrecision": 5,
+        "f": "geojson"})
+    out = []
+    for f in js.get("features", []):
+        g = f["geometry"]
+        polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
+        out.append((METRO_COUNTY_CODES[f["properties"]["COUNTY"]], polys))
+    if len(out) != 7:
+        raise RuntimeError(f"expected 7 counties, got {len(out)}")
+    return out
+
+
 def fetch_osm():
-    # Clip to the 7 county polygons (a bbox would pull in Wright Co. and Wisconsin)
-    q = ('[out:json][timeout:180];'
-         'area["name"="Minnesota"]["admin_level"="4"]->.mn;'
-         'rel(area.mn)["admin_level"="6"]'
-         '["name"~"^(Anoka|Carver|Dakota|Hennepin|Ramsey|Scott|Washington) County$"];'
-         'map_to_area->.metro;'
-         'way["piste:type"="nordic"](area.metro);out tags geom;')
-    last = None
-    for ep in OVERPASS_ENDPOINTS:
-        try:
-            js = http_get(ep, data={"data": q}, tries=2)
+    # A plain bbox query is cheap enough for busy Overpass servers; the result
+    # is clipped to the 7 county outlines below (the box also covers parts of
+    # Wright, Sherburne, Isanti, Chisago, Rice, Le Sueur and Wisconsin).
+    s, w, n, e = BBOX
+    q = (f'[out:json][timeout:120];'
+         f'way["piste:type"="nordic"]({s},{w},{n},{e});out tags geom;')
+    last, js = None, None
+    for rnd in range(2):  # two passes over the mirrors, with a pause between
+        for ep in OVERPASS_ENDPOINTS:
+            try:
+                js = http_get(ep, data={"data": q}, timeout=150, tries=2)
+                if "elements" not in js:
+                    raise RuntimeError(js.get("remark", "no elements in response"))
+                break
+            except Exception as ex:
+                last, js = ex, None
+                print(f"  Overpass {ep} failed ({str(ex)[:80]}), trying next...",
+                      file=sys.stderr)
+        if js:
             break
-        except Exception as ex:
-            last = ex
-            print(f"  Overpass {ep} failed, trying next...", file=sys.stderr)
-    else:
+        time.sleep(60)
+    if not js:
         raise RuntimeError(f"All Overpass endpoints failed ({last})")
-    feats = []
+    counties = fetch_counties()
+    feats, outside = [], 0
     for el in js.get("elements", []):
         if el.get("type") != "way" or "geometry" not in el:
             continue
@@ -227,9 +258,16 @@ def fetch_osm():
         if len(coords) < 2:
             continue
         geom = {"type": "LineString", "coordinates": coords}
+        x, y = _midpoint(geom)
+        county = next((name for name, polys in counties if _in_polys(x, y, polys)), None)
+        if not county:
+            outside += 1
+            continue
         feats.append(feature(geom, source="OSM", agency=el["tags"].get("operator"),
-                             osm_id=f"way/{el['id']}", **{k: v for k, v in
-                             osm_props(el["tags"]).items() if k != "operator"}))
+                             osm_id=f"way/{el['id']}", county=county,
+                             **{k: v for k, v in osm_props(el["tags"]).items()
+                                if k != "operator"}))
+    print(f"  dropped {outside} ways outside the 7 counties")
     return feats
 
 
