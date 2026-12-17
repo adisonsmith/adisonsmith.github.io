@@ -100,6 +100,11 @@ body{color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
 .sec[hidden]{display:none}
 .foot{font-size:11.5px;color:#5d6762;margin:10px 0 0;padding-top:6px;border-top:1px dashed rgba(0,0,0,.2)}
 #panel a{color:var(--lake)}
+.season{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px}
+.season span{flex:1;color:#5d6762}
+.season button{font:inherit;font-size:13px;padding:5px 12px;border-radius:14px;border:1px solid #b9c2bd;background:#fff;color:#22282a;cursor:pointer}
+.season button[aria-pressed="true"]{background:#2e3638;border-color:#2e3638;color:#fff}
+.season button:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
 .lyr{display:grid;grid-template-columns:20px 26px 1fr;align-items:center;gap:6px;min-height:34px;font-size:14px;cursor:pointer}
 .lyr input{width:17px;height:17px;margin:0;accent-color:#2e3638}
 .lyr small{display:block;color:#5d6762;font-size:12px;line-height:1.3}
@@ -182,6 +187,7 @@ body{color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
       <header><div><h2 id="panelTitle">Map layers</h2></div><button class="x" id="panelClose" aria-label="Close menu">×</button></header>
       <div id="panelBody">
         <div class="sec" data-sec="layers" hidden>
+      <div class="season" role="group" aria-label="Basemap season"><span>Season</span><button type="button" data-season="summer" aria-pressed="true">Summer</button><button type="button" data-season="winter" aria-pressed="false">Winter</button></div>
       <label class="lyr"><input type="checkbox" data-l="sht-trail" checked><span class="sw trl"></span><span>Superior Hiking Trail</span></label>
       <label class="lyr"><input type="checkbox" data-l="spurs" checked><span class="sw spr"></span><span>Spur trails</span></label>
       <label class="lyr"><input type="checkbox" data-l="camps" checked><img class="sw ico" data-icon="tent-sign" width="17" height="17" alt="" hidden><span>Campsites<small>Tent pads and distances on click</small></span></label>
@@ -264,6 +270,7 @@ map.on('load', async () => {
   // the style's own campsite layer is replaced by the cleaned campsites below (same symbology)
   if (map.getLayer('sht-points')) map.setLayoutProperty('sht-points', 'visibility', 'none');
   mapReady = true;
+  setSeason(season);
   addWeather();
   loadStreams();
   legendIcons();
@@ -423,6 +430,42 @@ function waterColor() {
   document.documentElement.style.setProperty('--water', c);
   return c;
 }
+// ---- seasons: a snowy winter palette and falling snow, chosen by date (Nov–Apr) or by the visitor ----
+// The summer colors are whatever the Studio style sets; winter overrides three of Standard's color settings.
+const WINTER = {colorLand: '#f1f4f6', colorGreenspace: '#dce5e1', colorWater: '#9fb2bd'};
+const summerCfg = {};
+const isWinterDate = (d = new Date()) => d.getMonth() >= 10 || d.getMonth() <= 3;
+let season = (() => { try { return localStorage.getItem('shtSeason'); } catch (e) { return null; } })() || (isWinterDate() ? 'winter' : 'summer');
+function cfg(key) {
+  try { return map.getConfigProperty('basemap', key) ?? (map.getStyle().imports || []).find(i => i.id === 'basemap')?.config?.[key]; }
+  catch (e) { return undefined; }
+}
+function setSeason(s, save) {
+  season = s;
+  document.querySelectorAll('[data-season]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.season === s)));
+  if (save) try { localStorage.setItem('shtSeason', s); } catch (e) {}
+  if (!mapReady) return;
+  for (const [k, v] of Object.entries(WINTER)) {
+    if (!(k in summerCfg)) summerCfg[k] = cfg(k);            // remember the Studio color before the first change
+    if (typeof summerCfg[k] !== 'string') continue;           // the style doesn't set it: leave it alone so summer can be restored
+    try { map.setConfigProperty('basemap', k, s === 'winter' ? v : summerCfg[k]); } catch (e) { console.warn('season', k, e); }
+  }
+  const w = waterColor();                                    // streams and their legend swatch follow the water color
+  if (map.getLayer('streams')) map.setPaintProperty('streams', 'line-color', w);
+  setSnowfall(s === 'winter' && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+// falling snow (Mapbox GL JS 3.9+, experimental), faded in from zoom 9 to 11 so it doesn't blanket the state view
+function setSnowfall(on) {
+  if (typeof map.setSnow !== 'function') return;
+  const reveal = v => ['interpolate', ['linear'], ['zoom'], 9, 0, 11, v];
+  try {
+    map.setSnow(on ? {density: reveal(0.8), intensity: 1, color: '#ffffff', opacity: 1, 'center-thinning': 0.1,
+      direction: [0, 50], 'flake-size': 0.71, vignette: reveal(0.3), 'vignette-color': '#ffffff'} : null);
+  } catch (e) { console.warn('snow', e); }
+}
+document.querySelectorAll('[data-season]').forEach(b => b.onclick = () => setSeason(b.dataset.season, true));
+setSeason(season);
+
 async function loadStreams() {
   try {
     const gj = await fetch(STREAMS_URL).then(r => r.json());
