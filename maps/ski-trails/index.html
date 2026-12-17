@@ -59,6 +59,15 @@ const TOKEN = 'pk.eyJ1IjoiYWRpc29uc21pdGgiLCJhIjoiY211cHh3Z2h4MDQyYTJ6b2U5YTIzZ3
 const DATA_URL = 'ski-trails.geojson';  // built by tools/metro_ski_trails.py (GitHub Action, weekly)
 const COLORS = {'classic+skate': '#7b3fbf', classic: '#1f6fd1', skate: '#d1342f', other: '#8a939c'};
 const SOURCES = {TRPD: 'Three Rivers Park District', DAKOTA: 'Dakota County Parks', OSM: 'OpenStreetMap'};
+// Official conditions pages, matched against the managing agency's name
+const CONDITIONS = [
+  [/three rivers/i, 'https://www.threeriversparks.org/page/trail-conditions-cross-country-skiing'],
+  [/dakota county/i, 'https://dakotacountymn.gov/parks/parks-trails/trail-conditions'],
+  [/ramsey county|saint paul|st\.? paul/i, 'https://www.ramseycounty.us/ski'],
+  [/minneapolis park|loppet/i, 'https://www.loppet.org/trails-recreation/conditions'],
+  [/anoka county/i, 'https://www.anokacountyparks.com/crosscountry-ski-trails']
+];
+const SKINNYSKI = 'https://www.skinnyski.com/trails/reports.asp';  // link only; their terms don't allow republishing reports
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -120,8 +129,27 @@ map.on('load', async () => {
   if (!b.isEmpty()) map.fitBounds(b, {padding: 40, duration: 0});
   updateStats();
 
-  map.on('click', 'ski', e => {
-    const p = e.features[0].properties;
+  // invisible wide copy of the trails so a tap doesn't have to land on a 2 px line
+  map.addLayer({id: 'ski-hit', type: 'line', source: 'ski', filter: filterExpr(),
+    paint: {'line-width': 22, 'line-opacity': 0}});
+
+  map.on('click', 'ski-hit', e => {
+    // when several trails are in reach, take the one closest to the tap
+    const pt = e.point;
+    const near = map.queryRenderedFeatures([[pt.x - 11, pt.y - 11], [pt.x + 11, pt.y + 11]], {layers: ['ski-hit']});
+    const dist = f => {
+      let best = Infinity;
+      const g = f.geometry, lines = g.type === 'LineString' ? [g.coordinates] : g.coordinates;
+      for (const l of lines) for (let i = 0; i < l.length - 1; i++) {
+        const a = map.project(l[i]), b = map.project(l[i + 1]);
+        const dx = b.x - a.x, dy = b.y - a.y, len = dx * dx + dy * dy;
+        const t = len ? Math.max(0, Math.min(1, ((pt.x - a.x) * dx + (pt.y - a.y) * dy) / len)) : 0;
+        best = Math.min(best, Math.hypot(pt.x - a.x - t * dx, pt.y - a.y - t * dy));
+      }
+      return best;
+    };
+    const f = (near.length ? near : e.features).reduce((m, x) => dist(x) < dist(m) ? x : m);
+    const p = f.properties;
     const yes = v => v === true || v === 'true' ? 'Yes' : v === false || v === 'false' ? 'No' : v;
     const rows = [
       ['Trail', p.trail_name], ['Park', p.park_name || p.park], ['Managed by', p.park_agency || p.agency],
@@ -129,15 +157,20 @@ map.on('load', async () => {
       ['Shared use', yes(p.shared_use)], ['Segment', p.length_m ? (p.length_m / 1000).toFixed(2) + ' km' : null],
       ['Source', SOURCES[p.source] || p.source]
     ].filter(([, v]) => v !== null && v !== undefined && v !== '' && v !== 'null');
+    const agencyText = `${p.park_agency || ''} ${p.agency || ''} ${p.park_name || ''} ${p.park || ''}`;
+    const cond = CONDITIONS.find(([re]) => re.test(agencyText));
+    const links = (cond ? `<a href="${cond[1]}" target="_blank" rel="noopener">Official trail conditions</a><br>` : '') +
+      `<a href="${SKINNYSKI}" target="_blank" rel="noopener">Skier reports on SkinnySki</a>`;
     new mapboxgl.Popup({maxWidth: '260px'}).setLngLat(e.lngLat)
-      .setHTML(rows.map(([k, v]) => `<b>${esc(k)}:</b> ${esc(v)}`).join('<br>')).addTo(map);
+      .setHTML(rows.map(([k, v]) => `<b>${esc(k)}:</b> ${esc(v)}`).join('<br>') +
+        `<div style="margin-top:6px">${links}</div>`).addTo(map);
   });
-  map.on('mouseenter', 'ski', () => map.getCanvas().style.cursor = 'pointer');
-  map.on('mouseleave', 'ski', () => map.getCanvas().style.cursor = '');
+  map.on('mouseenter', 'ski-hit', () => map.getCanvas().style.cursor = 'pointer');
+  map.on('mouseleave', 'ski-hit', () => map.getCanvas().style.cursor = '');
 });
 
 document.querySelectorAll('#panel input').forEach(cb => cb.addEventListener('change', () => {
-  if (map.getLayer('ski')) map.setFilter('ski', filterExpr());
+  for (const id of ['ski', 'ski-hit']) if (map.getLayer(id)) map.setFilter(id, filterExpr());
   updateStats();
 }));
 $('toggle').addEventListener('click', () => {
