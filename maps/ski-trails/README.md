@@ -18,7 +18,8 @@ Live page: https://adisonsmith.github.io/maps/ski-trails/
 |---|---|---|
 | Three Rivers Park District | `TrailCenterlines_Public_Viewing/FeatureServer/0` | `Winter_Type LIKE '%Cross-country%'` |
 | Dakota County Parks | `DCGIS_OL_ParksRecreation/MapServer/7` (County Parks Trails, Winter) | `WINTER_USE IN ('Cross-Country Ski','Skate Skiing')` |
-| OpenStreetMap (Overpass) | ways in the 7 counties | `piste:type=nordic` |
+| OpenStreetMap (Overpass) | ways in a metro bounding box, clipped to the 7 counties | `piste:type=nordic` |
+| US Census TIGERweb | `State_County/MapServer/1` | the 7 county outlines used for that clip |
 | Met Council | `MetroCollaborativeParks/FeatureServer/0` | park polygons, used to name the park each segment is in |
 
 OSM is the only source for Minneapolis/Loppet, Ramsey County, Saint Paul, Anoka, Washington, Carver and Scott County parks, the state parks and city/golf-course trails. OSM lines inside Three Rivers and Dakota County parks duplicate the agency data, so they are flagged `overlaps_agency_data` and hidden by default.
