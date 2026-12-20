@@ -1955,3 +1955,144 @@ a {
         width: 90%;
     }
 }
+
+
+/* ==================================
+   MOBILE MENU
+================================== */
+
+.site-header {
+    position: relative;
+    z-index: 50;
+}
+
+/* the hamburger button: hidden on wide screens */
+.menu-toggle {
+    display: none;
+
+    width: 44px;
+    height: 44px;
+
+    padding: 0;
+
+    border: 1px solid #dce5e1;
+    border-radius: 8px;
+
+    background: #ffffff;
+
+    cursor: pointer;
+}
+
+.menu-toggle span {
+    display: block;
+
+    width: 20px;
+    height: 2px;
+
+    margin: 4px auto;
+
+    border-radius: 2px;
+
+    background: #17221e;
+
+    transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+/* the three lines turn into an X when open */
+.menu-open .menu-toggle span:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+}
+
+.menu-open .menu-toggle span:nth-child(2) {
+    opacity: 0;
+}
+
+.menu-open .menu-toggle span:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+}
+
+@media (max-width: 700px) {
+
+    /* keep the logo and button on one row */
+    .header-inner {
+        min-height: 64px;
+
+        flex-direction: row;
+        align-items: center;
+
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    /* the menu drops down below the header */
+    .main-nav {
+        display: none;
+
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 0;
+
+        padding: 8px 5% 16px;
+
+        border-bottom: 1px solid #e3e9e6;
+
+        background: #ffffff;
+
+        box-shadow: 0 12px 24px rgba(23, 34, 30, 0.08);
+    }
+
+    .menu-open .main-nav {
+        display: flex;
+    }
+
+    .main-nav a {
+        padding: 14px 4px;
+
+        border-bottom: 1px solid #eef2f0;
+
+        font-size: 1.05rem;
+    }
+
+    .main-nav a:last-child {
+        border-bottom: none;
+    }
+
+    /* swap the underline for a side bar in the dropdown */
+    .main-nav a.active::after {
+        top: 12px;
+        bottom: 12px;
+        left: -12px;
+        right: auto;
+
+        width: 3px;
+        height: auto;
+    }
+
+
+    /* ==================================
+       MOBILE HOMEPAGE BANNER
+    ================================== */
+
+    /* fill the screen below the header, no white gap */
+    .landing {
+        min-height: calc(100svh - 65px);
+
+        align-items: flex-start;
+
+        padding-top: 70px;
+        padding-bottom: 40px;
+
+        /* slide the photo over so you and the dog stay in frame */
+        background-position: 78% center;
+    }
+}
