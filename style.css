@@ -1030,7 +1030,7 @@ a {
 ================================== */
 
 .tsunami-infographic {
-    max-width: 850px;
+    max-width: 680px;
 
     margin: 45px auto 0;
 }
@@ -1045,25 +1045,15 @@ a {
     border-radius: 8px;
 }
 
-.tsunami-infographic figcaption {
-    margin-top: 10px;
-
-    text-align: center;
-
-    font-size: 0.9rem;
-
-    color: #6b746f;
-}
-
 .tsunami-inspiration {
     display: grid;
 
-    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr);
     align-items: center;
 
-    gap: 40px;
+    gap: 32px;
 
-    max-width: 850px;
+    max-width: 680px;
 
     margin: 45px auto 0;
 }
@@ -1144,12 +1134,11 @@ a {
     color: #65706a;
 }
 
+/* the whole poster, full height, on white */
 .tsunami-thumbnail {
     object-fit: contain;
 
-    background: #f7f9f8;
-
-    padding: 18px;
+    background: #ffffff;
 }
 
 
