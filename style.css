@@ -1055,6 +1055,52 @@ a {
     color: #6b746f;
 }
 
+.tsunami-inspiration {
+    display: grid;
+
+    grid-template-columns: 340px minmax(0, 1fr);
+    align-items: center;
+
+    gap: 40px;
+
+    max-width: 850px;
+
+    margin: 45px auto 0;
+}
+
+.tsunami-inspiration img {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    border-radius: 8px;
+}
+
+.tsunami-inspiration h3 {
+    margin: 0 0 12px;
+
+    font-size: 1.35rem;
+
+    color: #1f2933;
+}
+
+.tsunami-inspiration p {
+    margin: 0;
+
+    font-size: 1.05rem;
+
+    color: #53615c;
+}
+
+@media (max-width: 700px) {
+    .tsunami-inspiration {
+        grid-template-columns: 1fr;
+
+        gap: 24px;
+    }
+}
+
 .tsunami-results-grid {
     display: grid;
 
