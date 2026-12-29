@@ -485,6 +485,7 @@ a {
     font-weight: 600;
 }
 
+.midway-thumbnail,
 .wind-thumbnail {
     object-fit: contain;
     background: #ffffff;
