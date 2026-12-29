@@ -124,15 +124,30 @@ a {
    HOMEPAGE
 ================================== */
 
-.landing {
-    min-height: calc(100vh - 74px);
+.home-page {
+    --header-height: 75px;
 
-    display: flex;
-    align-items: center;
+    /* size of the background area, and of the photo once it fills that area */
+    --photo-area: calc(100vh - var(--header-height));
+    --photo-height: max(var(--photo-area), 56.25vw);
+}
 
-    position: relative;
+/* keep the menu in reach while scrolling */
+.home-page .site-header {
+    position: sticky;
+    top: 0;
 
-    overflow: hidden;
+    background: #ffffff;
+}
+
+.home-background {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    z-index: -1;
+
+    height: var(--photo-area);
 
     background-image:
         linear-gradient(
@@ -146,19 +161,55 @@ a {
     background-repeat: no-repeat;
 }
 
-.landing::before,
-.landing::after {
-    display: none;
+.landing {
+    /* the dog's feet are 11% of the photo's height below its center.
+       if you change the photo, change 0.11 to move where the cards start */
+    min-height: calc(
+        var(--photo-area) / 2
+        + var(--photo-height) * 0.11
+        + 28px
+    );
+
+    display: flex;
+    align-items: center;
 }
 
-.landing-content {
-    position: relative;
-    z-index: 2;
+.home-projects {
+    padding-bottom: 90px;
+}
 
-    max-width: 850px;
+/* three cards per row on wide screens (two on tablets, one on phones) */
+@media (min-width: 1000px) {
+    .home-page .home-grid {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
 
-    padding-top: 20px;
-    padding-bottom: 40px;
+        gap: 26px;
+    }
+
+    .home-grid .project-content {
+        padding: 22px;
+    }
+
+    .home-grid .project-card h2 {
+        font-size: 1.25rem;
+    }
+}
+
+/* translucent cards: lower 0.74 to see more of the photo */
+.home-grid .project-card {
+    border-color: rgba(255, 255, 255, 0.55);
+
+    background: rgba(255, 255, 255, 0.74);
+}
+
+/* darker text so it stays readable over the photo */
+.home-grid .project-type {
+    color: #3d5a4e;
+}
+
+.home-grid .project-card p:not(.project-type) {
+    color: #3f4a45;
 }
 
 .eyebrow {
@@ -195,15 +246,6 @@ a {
     font-weight: 400;
 
     color: #53615c;
-}
-
-.landing-buttons {
-    display: flex;
-    flex-wrap: wrap;
-
-    gap: 12px;
-
-    margin-top: 36px;
 }
 
 
@@ -1829,17 +1871,6 @@ a {
         gap: 20px;
     }
 
-    .landing {
-        min-height: auto;
-
-        align-items: flex-start;
-
-        padding-top: 85px;
-        padding-bottom: 85px;
-
-        background-position: center;
-    }
-
     .landing h1 {
         font-size: clamp(3.5rem, 17vw, 5rem);
     }
@@ -2083,16 +2114,22 @@ a {
        MOBILE HOMEPAGE BANNER
     ================================== */
 
-    /* fill the screen below the header, no white gap */
-    .landing {
-        min-height: calc(100svh - 65px);
+    .home-page {
+        --header-height: 65px;
+    }
 
+    /* slide the photo over so you and the dog stay in frame */
+    .home-background {
+        background-position: 78% center;
+    }
+
+    .landing {
         align-items: flex-start;
 
         padding-top: 70px;
-        padding-bottom: 40px;
+    }
 
-        /* slide the photo over so you and the dog stay in frame */
-        background-position: 78% center;
+    .home-grid {
+        gap: 24px;
     }
 }

@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body class="home-page">
 
     <header class="site-header">
 
@@ -45,37 +45,342 @@
 
     <main>
 
+        <!-- BACKGROUND PHOTO: stays still while the cards scroll over it -->
+        <div class="home-background" aria-hidden="true"></div>
+
+
+        <!-- NAME: this section ends just below the dog -->
         <section class="landing">
 
             <div class="container landing-content">
-
 
                 <h1>
                     Adison Smith
                 </h1>
 
-                <div class="landing-buttons">
+            </div>
 
-                    <a
-                        href="projects.html"
-                        class="button secondary-button"
-                    >
-                        Projects
-                    </a>
+        </section>
 
-                    <a
-                        href="about.html"
-                        class="button secondary-button"
-                    >
-                        About Me
-                    </a>
 
-                    <a
-                        href="resume.html"
-                        class="button secondary-button"
-                    >
-                        Resume
-                    </a>
+        <!-- PROJECT CARDS (same cards as projects.html) -->
+        <section class="home-projects" aria-label="Projects">
+
+            <div class="container">
+
+                <div class="project-grid home-grid">
+
+
+                    <!-- HYDRAULIC / HYDROLOGIC MODEL -->
+
+                    <article class="project-card">
+
+                        <a
+                            href="projects/hydraulic-risk.html"
+                            class="project-image-link"
+                        >
+
+                            <img
+                                loading="lazy"
+                                src="photos/LOF.png"
+                                alt="Hydraulic and hydrologic model risk assessment"
+                                class="project-thumbnail"
+                            >
+
+                        </a>
+
+                        <div class="project-content">
+
+                            <p class="project-type">
+                                PYTHON · ARCGIS PRO · ARCPY · ARCADE
+                            </p>
+
+                            <h2>
+                                Hydraulic/Hydrologic Model Risk Assessment
+                            </h2>
+
+                            <p>
+                                Automated the processing and analysis of
+                                hydraulic/hydrologic model outputs to generate
+                                flood risk scores for stormwater infrastructure.
+                            </p>
+
+                            <a
+                                href="projects/hydraulic-risk.html"
+                                class="project-link"
+                            >
+                                View project →
+                            </a>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- MINNESOTA TROUT UNLIMITED -->
+
+                    <article class="project-card">
+
+                        <a
+                            href="projects/trout-unlimited.html"
+                            class="project-image-link"
+                        >
+                            <img
+                                loading="lazy"
+                                src="photos/midway.png"
+                                alt="Web mapping project for Minnesota Trout Unlimited"
+                                class="project-thumbnail"
+                            >
+                        </a>
+
+                        <div class="project-content">
+
+                            <p class="project-type">
+                                ARCGIS PRO · ARCGIS ONLINE · WORDPRESS
+                            </p>
+
+                            <h2>
+                                Web Mapping for Minnesota Trout Unlimited
+                            </h2>
+
+                            <p>
+                                Created web maps to support communication
+                                on MNTU's website.
+                            </p>
+
+                            <a
+                                href="projects/trout-unlimited.html"
+                                class="project-link"
+                            >
+                                View project →
+                            </a>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- WORK ORDER CLASSIFICATION -->
+
+                    <article class="project-card">
+
+                        <a
+                            href="projects/maintenance-condition.html"
+                            class="project-image-link"
+                        >
+
+                            <img
+                                loading="lazy"
+                                src="photos/SearchCursor.png"
+                                alt="Code for Arcpy SearchCursor"
+                                class="project-thumbnail"
+                            >
+
+                        </a>
+
+                        <div class="project-content">
+
+                            <p class="project-type">
+                                PYTHON · ARCPY · PANDAS
+                            </p>
+
+                            <h2>
+                                Asset Condition Updates
+                            </h2>
+
+                            <p>
+                                Developed an automated workflow that analyzes maintenance
+                                records and uses completed work to update storm and sewer
+                                asset condition information.
+                            </p>
+
+                            <a
+                                href="projects/maintenance-condition.html"
+                                class="project-link"
+                            >
+                                View project →
+                            </a>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- MINNEAPOLIS PARKS & TRAILS -->
+
+                    <article class="project-card">
+
+                        <a
+                            href="projects/minneapolis-parks.html"
+                            class="project-image-link"
+                        >
+                            <img
+                                loading="lazy"
+                                src="photos/neighborhood_map.png"
+                                alt="Minneapolis Neighborhood Parks and Trails map"
+                                class="project-thumbnail"
+                            >
+                        </a>
+
+                        <div class="project-content">
+
+                            <p class="project-type">
+                                GEOPANDAS · FOLIUM · PYTHON
+                            </p>
+
+                            <h2>
+                                Minneapolis Neighborhoods:
+                                Parks & Trails Analysis
+                            </h2>
+
+                            <p>
+                                Created an interactive dashboard to analyze
+                                and compare the amount of parks and trails in
+                                neighborhoods across Minneapolis.
+                            </p>
+
+                            <a
+                                href="projects/minneapolis-parks.html"
+                                class="project-link"
+                            >
+                                View project →
+                            </a>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- SUPERIOR HIKING TRAIL -->
+
+                    <article class="project-card">
+
+                        <a
+                            href="projects/superior-hiking-trail.html"
+                            class="project-image-link"
+                        >
+                            <img
+                                loading="lazy"
+                                src="photos/SHT.png"
+                                alt="Interactive Superior Hiking Trail basemap"
+                                class="project-thumbnail"
+                            >
+                        </a>
+
+                        <div class="project-content">
+
+                            <p class="project-type">
+                                MAPBOX
+                            </p>
+
+                            <h2>
+                                Interactive Superior Hiking Trail Guide
+                            </h2>
+
+                            <p>
+                                Designed a web map of Minnesota's
+                                Superior Hiking Trail, featuring basic trail information 
+                                and live condition updates from the SHT's website.
+                            </p>
+
+                            <a
+                                href="projects/superior-hiking-trail.html"
+                                class="project-link"
+                            >
+                                View project →
+                            </a>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- TSUNAMI PROJECT -->
+
+                    <article class="project-card">
+
+                        <a
+                            href="projects/tsunami.html"
+                            class="project-image-link"
+                        >
+                           
+                            <img
+                                loading="lazy"
+                                src="photos/poster.jpeg"
+                                alt="Tsunami data infographic"
+                                class="project-thumbnail tsunami-thumbnail"
+                            >
+                        </a>
+
+                        <div class="project-content">
+
+                            <p class="project-type">
+                                R · TIDYVERSE · ADOBE ILLUSTRATOR
+                            </p>
+
+                            <h2>
+                                Global Tsunami Data Analysis
+                            </h2>
+
+                            <p>
+                                Explored NOAA tsunami data using statistical analysis,
+                                visualization, and narrative communication in R.
+                            </p>
+
+                            <a
+                                href="projects/tsunami.html"
+                                class="project-link"
+                            >
+                                View project →
+                            </a>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- WIND STUDY -->
+
+                    <article class="project-card">
+
+                        <a
+                            href="projects/wind-study.html"
+                            class="project-image-link"
+                        >
+                            <img
+                                loading="lazy"
+                                src="photos/Day1.jpg"
+                                alt="Local Wind Pattern Study"
+                                class="project-thumbnail wind-thumbnail"
+                            >
+                        </a>
+
+                        <div class="project-content">
+
+                            <p class="project-type">
+                                FIELD MAPS · ARCGIS PRO · MATPLOTLIB · GNSS
+                            </p>
+
+                            <h2>
+                                Local Wind Pattern Study
+                            </h2>
+
+                            <p>
+                                A field study testing whether the Midtown Greenway
+                                channels local wind into an east-west direction.
+                            </p>
+
+                            <a
+                                href="projects/wind-study.html"
+                                class="project-link"
+                            >
+                                View project →
+                            </a>
+
+                        </div>
+
+                    </article>
+
 
                 </div>
 
