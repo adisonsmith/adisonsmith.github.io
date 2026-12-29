@@ -73,12 +73,30 @@
                 </div>
 
 
+                <!-- FILTER: each button shows the cards whose data-tags include its data-filter -->
+
+                <div class="project-filter" role="group" aria-label="Filter projects by skill">
+                    <button class="filter-button" type="button" data-filter="all" aria-pressed="true">All</button>
+                    <button class="filter-button" type="button" data-filter="python" aria-pressed="false">Python</button>
+                    <button class="filter-button" type="button" data-filter="r" aria-pressed="false">R</button>
+                    <button class="filter-button" type="button" data-filter="arcpy" aria-pressed="false">ArcPy</button>
+                    <button class="filter-button" type="button" data-filter="arcade" aria-pressed="false">Arcade</button>
+                    <button class="filter-button" type="button" data-filter="arcgis" aria-pressed="false">ArcGIS</button>
+                    <button class="filter-button" type="button" data-filter="web-mapping" aria-pressed="false">Web Mapping</button>
+                    <button class="filter-button" type="button" data-filter="asset-management" aria-pressed="false">Asset Management</button>
+                    <button class="filter-button" type="button" data-filter="design" aria-pressed="false">Design</button>
+                    <button class="filter-button" type="button" data-filter="fieldwork" aria-pressed="false">Fieldwork</button>
+                </div>
+
+                <p class="filter-status" aria-live="polite"></p>
+
+
                 <div class="project-grid">
 
 
                     <!-- HYDRAULIC / HYDROLOGIC MODEL -->
 
-                    <article class="project-card">
+                    <article class="project-card" data-tags="python arcpy arcade arcgis asset-management">
 
                         <a
                             href="projects/hydraulic-risk.html"
@@ -123,7 +141,7 @@
 
                     <!-- MINNESOTA TROUT UNLIMITED -->
 
-                    <article class="project-card">
+                    <article class="project-card" data-tags="arcgis python web-mapping design">
 
                         <a
                             href="projects/trout-unlimited.html"
@@ -165,7 +183,7 @@
 
                     <!-- WORK ORDER CLASSIFICATION -->
 
-                    <article class="project-card">
+                    <article class="project-card" data-tags="python arcpy arcgis asset-management">
 
                         <a
                             href="projects/maintenance-condition.html"
@@ -210,7 +228,7 @@
 
                     <!-- MINNEAPOLIS PARKS & TRAILS -->
 
-                    <article class="project-card">
+                    <article class="project-card" data-tags="python web-mapping">
 
                         <a
                             href="projects/minneapolis-parks.html"
@@ -254,7 +272,7 @@
 
                     <!-- SUPERIOR HIKING TRAIL -->
 
-                    <article class="project-card">
+                    <article class="project-card" data-tags="web-mapping design">
 
                         <a
                             href="projects/superior-hiking-trail.html"
@@ -297,7 +315,7 @@
 
                     <!-- TSUNAMI PROJECT -->
 
-                    <article class="project-card">
+                    <article class="project-card" data-tags="r design">
 
                         <a
                             href="projects/tsunami.html"
@@ -340,7 +358,7 @@
 
                     <!-- WIND STUDY -->
 
-                    <article class="project-card">
+                    <article class="project-card" data-tags="python arcgis fieldwork">
 
                         <a
                             href="projects/wind-study.html"
@@ -409,6 +427,7 @@
     </footer>
 
     <script src="menu.js"></script>
+    <script src="filter.js"></script>
 
 </body>
 

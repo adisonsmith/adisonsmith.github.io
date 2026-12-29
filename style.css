@@ -337,6 +337,68 @@ a {
 
 
 /* ==================================
+   PROJECT FILTER
+================================== */
+
+.project-filter {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 10px;
+}
+
+.filter-button {
+    padding: 9px 18px;
+
+    border: 1px solid #c4d0cb;
+    border-radius: 6px;
+
+    background: #ffffff;
+    color: #294c40;
+
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+    .filter-button:hover {
+        border-color: #294c40;
+    }
+}
+
+.filter-button:focus-visible {
+    outline: 3px solid #8fb3a4;
+    outline-offset: 2px;
+}
+
+.filter-button[aria-pressed="true"] {
+    border-color: #294c40;
+
+    background: #294c40;
+    color: #ffffff;
+}
+
+.filter-status {
+    min-height: 1.6em;
+
+    margin: 18px 0 24px;
+
+    font-size: 0.9rem;
+
+    color: #5b665f;
+}
+
+.project-card[hidden] {
+    display: none;
+}
+
+
+/* ==================================
    PROJECT GRID
 ================================== */
 
