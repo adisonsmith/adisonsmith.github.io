@@ -888,6 +888,42 @@ a {
     color: #6b746f;
 }
 
+.map-legend {
+    display: grid;
+
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+
+    gap: 40px;
+
+    margin-top: 25px;
+}
+
+.map-legend img {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    border-radius: 8px;
+}
+
+.map-legend p {
+    margin: 0;
+
+    font-size: 1.05rem;
+
+    color: #53615c;
+}
+
+@media (max-width: 700px) {
+    .map-legend {
+        grid-template-columns: 1fr;
+
+        gap: 24px;
+    }
+}
+
 .featured-project-image {
     width: 100%;
     max-width: 900px;
