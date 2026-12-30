@@ -345,6 +345,9 @@ a {
     flex-wrap: wrap;
 
     gap: 8px;
+
+    /* keeps the two rows of buttons about even */
+    max-width: 760px;
 }
 
 .filter-button {
