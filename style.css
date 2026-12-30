@@ -497,6 +497,12 @@ a {
     background: #f4f0ef;
 }
 
+/* whole map, on the navy of its title bar */
+.development-thumbnail {
+    object-fit: contain;
+    background: #162945;
+}
+
 .project-content {
     padding: 28px;
 }
