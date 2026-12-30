@@ -209,6 +209,90 @@
                 </section>
 
 
+                <!-- WORK I'M INSPIRED BY: hidden from visitors for now.
+                     Once the photos are in, delete the word "hidden" below to show it.
+                     To add a photo, replace <div class="photo-blank">Photo</div> with
+                     <img src="photos/FILENAME.jpg" alt="Short description"> -->
+
+                <section class="about-story-section" id="inspiration" hidden>
+
+                    <div class="about-section-heading">
+
+                        <h2>
+                            Work I'm Inspired By
+                        </h2>
+
+                    </div>
+
+                    <div class="about-section-content">
+
+                        <div class="photo-scroller">
+
+                            <div class="photo-track" tabindex="0" role="group" aria-label="Work I'm inspired by, scroll sideways for more">
+
+                                <figure class="scroll-photo">
+
+                                    <div class="photo-blank">Photo</div>
+
+                                    <figcaption>
+                                        <strong>Title of the work</strong>
+                                        Creator. Why it inspires me.
+                                    </figcaption>
+
+                                </figure>
+
+
+                                <figure class="scroll-photo">
+
+                                    <div class="photo-blank">Photo</div>
+
+                                    <figcaption>
+                                        <strong>Title of the work</strong>
+                                        Creator. Why it inspires me.
+                                    </figcaption>
+
+                                </figure>
+
+
+                                <figure class="scroll-photo">
+
+                                    <div class="photo-blank">Photo</div>
+
+                                    <figcaption>
+                                        <strong>Title of the work</strong>
+                                        Creator. Why it inspires me.
+                                    </figcaption>
+
+                                </figure>
+
+
+                                <figure class="scroll-photo">
+
+                                    <div class="photo-blank">Photo</div>
+
+                                    <figcaption>
+                                        <strong>Title of the work</strong>
+                                        Creator. Why it inspires me.
+                                    </figcaption>
+
+                                </figure>
+
+                            </div>
+
+                            <div class="photo-controls">
+
+                                <button type="button" data-dir="-1" aria-label="Previous photos">←</button>
+                                <button type="button" data-dir="1" aria-label="More photos">→</button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
                 <!-- OUTSIDE OF GIS -->
 
                 <section class="about-story-section">
@@ -238,42 +322,51 @@
                         </div>
 
 
-                        <div class="about-photo-grid outside-photo-grid">
+                        <!-- SCROLLING PHOTOS
+                             To add one, copy a whole <figure>...</figure> block and change the file name and alt text.
+                             For a caption, add <figcaption>Your caption</figcaption> after the image -->
 
-                            <figure class="about-photo">
+                        <div class="photo-scroller">
 
-                                <img
-                                    src="photos/bike.jpeg"
-                                    alt="Cycling"
-                                >
+                            <div class="photo-track" tabindex="0" role="group" aria-label="Photos, scroll sideways for more">
 
-                              
+                                <figure class="scroll-photo">
 
-                            </figure>
+                                    <img
+                                        src="photos/bike.jpeg"
+                                        alt="Cycling"
+                                    >
 
-
-                            <figure class="about-photo">
-
-                                <img
-                                    src="photos/me_turb.jpeg"
-                                    alt="Exploring outdoors"
-                                >
-
-                
-
-                            </figure>
+                                </figure>
 
 
-                            <figure class="about-photo">
+                                <figure class="scroll-photo">
 
-                                <img
-                                    src="photos/boys.jpeg"
-                                    alt="Two of my dogs"
-                                >
+                                    <img
+                                        src="photos/me_turb.jpeg"
+                                        alt="Exploring outdoors"
+                                    >
 
-                               
+                                </figure>
 
-                            </figure>
+
+                                <figure class="scroll-photo">
+
+                                    <img
+                                        src="photos/boys.jpeg"
+                                        alt="Two of my dogs"
+                                    >
+
+                                </figure>
+
+                            </div>
+
+                            <div class="photo-controls">
+
+                                <button type="button" data-dir="-1" aria-label="Previous photos">←</button>
+                                <button type="button" data-dir="1" aria-label="More photos">→</button>
+
+                            </div>
 
                         </div>
 
@@ -311,6 +404,7 @@
     </footer>
 
     <script src="menu.js"></script>
+    <script src="scroller.js"></script>
 
 </body>
 

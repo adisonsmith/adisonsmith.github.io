@@ -1513,23 +1513,146 @@ a {
     color: #65706a;
 }
 
-.outside-photo-grid {
-    grid-template-columns: 1fr 1.15fr 1fr;
-
-    align-items: center;
+.about-story-section[hidden] {
+    display: none;
 }
 
-.outside-photo-grid .about-photo:nth-child(1) img,
-.outside-photo-grid .about-photo:nth-child(3) img {
+/* scrolling photo rows: every photo is the same height and keeps its own shape */
+.photo-scroller {
+    --photo-row-height: 320px;
+}
+
+.about-text + .photo-scroller {
+    margin-top: 38px;
+}
+
+.photo-track {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 20px;
+
+    overflow-x: auto;
+
+    scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+
+    scrollbar-width: none;
+}
+
+.photo-track::-webkit-scrollbar {
+    display: none;
+}
+
+.photo-track:focus-visible {
+    outline: 3px solid #8fb3a4;
+    outline-offset: 4px;
+}
+
+.scroll-photo {
+    flex: none;
+
+    /* captions wrap to the width of their photo */
+    width: min-content;
+
+    margin: 0;
+
+    scroll-snap-align: start;
+}
+
+.scroll-photo img,
+.photo-blank {
+    display: block;
+
+    height: var(--photo-row-height);
+
+    border-radius: 8px;
+}
+
+.scroll-photo img {
+    width: auto;
+    max-width: min(560px, 82vw);
+
+    object-fit: cover;
+}
+
+.photo-blank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     aspect-ratio: 4 / 3;
 
-    object-fit: cover;
+    border: 2px dashed #c4d0cb;
+
+    background: #f4f7f5;
+    color: #65706a;
 }
 
-.outside-photo-grid .about-photo:nth-child(2) img {
-    aspect-ratio: 3 / 4;
+.scroll-photo figcaption {
+    margin-top: 12px;
 
-    object-fit: cover;
+    font-size: 0.92rem;
+    line-height: 1.5;
+
+    color: #5b665f;
+}
+
+.scroll-photo figcaption strong {
+    display: block;
+
+    color: #17221e;
+}
+
+.photo-controls {
+    display: flex;
+    justify-content: flex-end;
+
+    gap: 8px;
+
+    margin-top: 18px;
+}
+
+.photo-controls[hidden] {
+    display: none;
+}
+
+.photo-controls button {
+    width: 42px;
+    height: 42px;
+
+    border: 1px solid #c4d0cb;
+    border-radius: 6px;
+
+    background: #ffffff;
+    color: #294c40;
+
+    font: inherit;
+
+    cursor: pointer;
+}
+
+.photo-controls button:disabled {
+    opacity: 0.35;
+
+    cursor: default;
+}
+
+.photo-controls button:focus-visible {
+    outline: 3px solid #8fb3a4;
+    outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+    .photo-scroller {
+        --photo-row-height: 240px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .photo-track {
+        scroll-behavior: auto;
+    }
 }
 
 .about-ending {
@@ -2169,15 +2292,10 @@ a {
         padding: 50px 0;
     }
 
-    .about-photo-grid,
-    .outside-photo-grid {
+    .about-photo-grid {
         grid-template-columns: 1fr;
 
         gap: 30px;
-    }
-
-    .outside-photo-grid .about-photo:nth-child(2) img {
-        aspect-ratio: 3 / 4;
     }
 
     .course-grid {
