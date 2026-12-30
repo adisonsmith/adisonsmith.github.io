@@ -1520,6 +1520,8 @@ a {
 
 /* scrolling photo rows: every photo is the same height and keeps its own shape */
 .photo-scroller {
+    position: relative;
+
     --photo-row-height: 320px;
 }
 
@@ -1605,38 +1607,54 @@ a {
     color: #17221e;
 }
 
-.photo-controls {
-    display: flex;
-    justify-content: flex-end;
-
-    gap: 8px;
-
-    margin-top: 18px;
-}
-
+/* arrows sit on the left and right edges, halfway up the photos */
 .photo-controls[hidden] {
     display: none;
 }
 
 .photo-controls button {
-    width: 42px;
-    height: 42px;
+    position: absolute;
+    top: calc(var(--photo-row-height) / 2);
 
-    border: 1px solid #c4d0cb;
-    border-radius: 6px;
+    width: 52px;
+    height: 52px;
 
-    background: #ffffff;
-    color: #294c40;
+    padding: 0;
+
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+
+    background: #294c40;
+    color: #ffffff;
 
     font: inherit;
+    font-size: 1.35rem;
+    line-height: 1;
+
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+
+    transform: translateY(-50%);
 
     cursor: pointer;
 }
 
-.photo-controls button:disabled {
-    opacity: 0.35;
+.photo-controls [data-dir="-1"] {
+    left: 12px;
+}
 
-    cursor: default;
+.photo-controls [data-dir="1"] {
+    right: 12px;
+}
+
+@media (hover: hover) {
+    .photo-controls button:hover {
+        background: #17221e;
+    }
+}
+
+/* no arrow when there is nothing more in that direction */
+.photo-controls button:disabled {
+    visibility: hidden;
 }
 
 .photo-controls button:focus-visible {
@@ -1665,6 +1683,11 @@ a {
 @media (max-width: 700px) {
     .photo-scroller {
         --photo-row-height: 240px;
+    }
+
+    .photo-controls button {
+        width: 44px;
+        height: 44px;
     }
 
     #inspiration .photo-scroller {
