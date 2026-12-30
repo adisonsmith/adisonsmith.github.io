@@ -103,48 +103,62 @@
                         </div>
 
 
-                        <div class="about-photo-grid">
+                        <!-- SCROLLING PHOTOS
+                             To add one, copy a whole <figure>...</figure> block and change the file name, alt text, and caption -->
 
-                            <figure class="about-photo">
+                        <div class="photo-scroller tall-photos">
 
-                                <img
-                                    src="photos/data_collection.jpeg"
-                                    alt="Fieldwork"
-                                >
+                            <div class="photo-track" tabindex="0" role="group" aria-label="Fieldwork photos, scroll sideways for more">
 
-                                <figcaption>
-                                    Collecting data on a wind farm
-                                </figcaption>
+                                <figure class="scroll-photo">
 
-                            </figure>
+                                    <img
+                                        src="photos/data_collection.jpeg"
+                                        alt="Fieldwork"
+                                    >
 
+                                    <figcaption>
+                                        Collecting data on a wind farm
+                                    </figcaption>
 
-                            <figure class="about-photo">
-
-                                <img
-                                    src="photos/temp_soy.JPEG"
-                                    alt="Templeton working"
-                                >
-
-                                <figcaption>
-                                    Templeton working in a soy field
-                                </figcaption>
-
-                            </figure>
+                                </figure>
 
 
-                            <figure class="about-photo">
+                                <figure class="scroll-photo">
 
-                                <img
-                                    src="photos/temp_playing.jpeg"
-                                    alt="Environmental field survey work"
-                                >
+                                    <img
+                                        src="photos/temp_soy.JPEG"
+                                        alt="Templeton working"
+                                    >
 
-                                <figcaption>
-                                    Playing tug to reward a find
-                                </figcaption>
+                                    <figcaption>
+                                        Templeton working in a soy field
+                                    </figcaption>
 
-                            </figure>
+                                </figure>
+
+
+                                <figure class="scroll-photo">
+
+                                    <img
+                                        src="photos/temp_playing.jpeg"
+                                        alt="Environmental field survey work"
+                                    >
+
+                                    <figcaption>
+                                        Playing tug to reward a find
+                                    </figcaption>
+
+                                </figure>
+
+                            </div>
+
+                            <div class="photo-controls">
+
+                                <button type="button" data-dir="-1" aria-label="Previous photos">←</button>
+                                <button type="button" data-dir="1" aria-label="More photos">→</button>
+
+                            </div>
 
                         </div>
 

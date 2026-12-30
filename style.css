@@ -1664,6 +1664,7 @@ a {
 }
 
 /* taller row, so the maps are easier to see */
+.tall-photos,
 #inspiration .photo-scroller {
     --photo-row-height: 400px;
 }
@@ -1691,6 +1692,7 @@ a {
         height: 44px;
     }
 
+    .tall-photos,
     #inspiration .photo-scroller {
         --photo-row-height: 320px;
     }
