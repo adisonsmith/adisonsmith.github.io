@@ -91,9 +91,9 @@
 
 
                     <p class="project-intro">
-                        An interactive dashboard summarizing the Minnesota
+                        An interactive dashboard showing the Minnesota
                         Pollution Control Agency's regulated pollution
-                        sites by county.
+                        sites by county. 
                     </p>
 
                 </div>
@@ -157,9 +157,8 @@
                         <p>
                             The Minnesota Pollution Control Agency (MPCA)
                             publishes data on regulated pollution sites
-                            across the state. I built this dashboard to make
-                            that data easier to explore and to compare
-                            between counties.
+                            across the state. I built this dashboard to visualize the 
+                            pollution sites at the county level.
                         </p>
 
                     </div>
@@ -171,9 +170,6 @@
 
                 <section class="project-section">
 
-                    <h2>
-                        The Dashboard
-                    </h2>
 
                     <figure class="dashboard-image">
 
@@ -187,7 +183,7 @@
                         </a>
 
                         <figcaption>
-                            Screenshot of the dashboard. Select the image to view it full size.
+                            Screenshot of the dashboard because it was hosted on my UMN Esri account, which will soon end.
                         </figcaption>
 
                     </figure>
@@ -215,10 +211,13 @@
                         </a>
 
                         <p>
-                            The filter covers six types of sites: feedlots,
-                            hazardous waste, solid waste, septic systems
-                            (SSTS), stormwater, and tanks. Choosing one
-                            narrows the dashboard to that type.
+                            The dashboard is based on this filter for pollution type, which updates the chart and the map symbology. 
+                            This was more challenging than I expected, becuase Experience Builder doesn't let you change 
+                            the symbolized column with a filter. 
+                        </p>
+                        <p>
+                            My work around was to create individual rows for every pollution type in every county.
+                            I also classified the count of pollution sites into quantiles for a cleaner legend and better visual representation.
                         </p>
 
                     </div>
