@@ -1,11 +1,14 @@
-// Scrolling photo rows (About Me page).
-// Swipe, scroll sideways, or use the arrow buttons under each row.
+// Scrolling rows: photos on the About Me page, project cards on the homepage.
+// Swipe, scroll sideways, or use the arrow buttons.
+// data-step is how much of the row each click moves (1 = everything showing).
 
 document.querySelectorAll(".photo-scroller").forEach(function (scroller) {
     var track = scroller.querySelector(".photo-track");
     var controls = scroller.querySelector(".photo-controls");
     var back = controls.querySelector("[data-dir='-1']");
     var next = controls.querySelector("[data-dir='1']");
+
+    var step = parseFloat(scroller.dataset.step) || 0.75;
 
     function update() {
         var max = track.scrollWidth - track.clientWidth;
@@ -18,7 +21,7 @@ document.querySelectorAll(".photo-scroller").forEach(function (scroller) {
 
     [back, next].forEach(function (button) {
         button.addEventListener("click", function () {
-            track.scrollBy({ left: button.dataset.dir * track.clientWidth * 0.75 });
+            track.scrollBy({ left: button.dataset.dir * track.clientWidth * step });
         });
     });
 

@@ -63,12 +63,15 @@
         </section>
 
 
-        <!-- PROJECT CARDS (same cards as projects.html) -->
+        <!-- PROJECT CARDS (same cards as projects.html)
+             Three show at a time on wide screens; the arrows bring in the rest -->
         <section class="home-projects" aria-label="Projects">
 
             <div class="container">
 
-                <div class="project-grid home-grid">
+                <div class="photo-scroller project-scroller" data-step="1">
+
+                <div class="photo-track project-track home-grid" tabindex="0" role="group" aria-label="Projects, scroll sideways for more">
 
 
                     <!-- HYDRAULIC / HYDROLOGIC MODEL -->
@@ -472,6 +475,24 @@
 
                 </div>
 
+                <div class="photo-controls">
+
+                    <button type="button" data-dir="-1" aria-label="Previous projects">←</button>
+                    <button type="button" data-dir="1" aria-label="More projects">→</button>
+
+                </div>
+
+                </div>
+
+
+                <div class="view-all">
+
+                    <a href="projects.html" class="view-all-button">
+                        View all projects
+                    </a>
+
+                </div>
+
             </div>
 
         </section>
@@ -479,6 +500,7 @@
     </main>
 
     <script src="menu.js"></script>
+    <script src="scroller.js"></script>
 
 </body>
 

@@ -545,7 +545,8 @@ a {
         padding: 22px;
     }
 
-    .project-grid .project-card h2 {
+    .project-grid .project-card h2,
+    .home-grid .project-card h2 {
         font-size: 1.25rem;
     }
 }
@@ -1695,6 +1696,98 @@ a {
     }
 }
 
+/* homepage project row */
+.project-track {
+    --cards-showing: 3;
+    --card-gap: 26px;
+
+    align-items: stretch;
+
+    gap: var(--card-gap);
+
+    /* room for cards to lift on hover */
+    margin: -10px 0;
+    padding: 10px 0;
+
+    scroll-snap-type: x mandatory;
+}
+
+.project-track .project-card {
+    flex: 0 0 calc(
+        (100% - var(--card-gap) * (var(--cards-showing) - 1))
+        / var(--cards-showing)
+    );
+
+    scroll-snap-align: start;
+}
+
+/* level with the middle of the thumbnails */
+.project-scroller .photo-controls button {
+    top: 98px;
+}
+
+/* arrows sit half on, half off the row */
+.project-scroller .photo-controls [data-dir="-1"] {
+    left: -26px;
+}
+
+.project-scroller .photo-controls [data-dir="1"] {
+    right: -26px;
+}
+
+.view-all {
+    margin-top: 36px;
+
+    text-align: center;
+}
+
+.view-all-button {
+    display: inline-block;
+
+    padding: 14px 28px;
+
+    border-radius: 6px;
+
+    background: #294c40;
+    color: #ffffff;
+
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition: background 0.2s ease;
+}
+
+.view-all-button:hover {
+    background: #17221e;
+}
+
+.view-all-button:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+}
+
+@media (max-width: 999px) {
+    .project-track {
+        --cards-showing: 2;
+    }
+}
+
+@media (max-width: 700px) {
+    .project-track {
+        --cards-showing: 1;
+        --card-gap: 16px;
+    }
+
+    .project-scroller .photo-controls [data-dir="-1"] {
+        left: -14px;
+    }
+
+    .project-scroller .photo-controls [data-dir="1"] {
+        right: -14px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .photo-track {
         scroll-behavior: auto;
@@ -2516,7 +2609,4 @@ a {
         padding-top: 70px;
     }
 
-    .home-grid {
-        gap: 24px;
-    }
 }
