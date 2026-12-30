@@ -91,8 +91,8 @@
 
 
                     <p class="project-intro">
-                        An interactive map exploring when properties
-                        across Minneapolis and Saint Paul were built.
+                        A dashboard for visualizing when properites were
+                        developed across the Twin Cities.
                     </p>
 
                 </div>
@@ -154,10 +154,9 @@
                     <div class="project-text">
 
                         <p>
-                            Minneapolis and Saint Paul were built up over
-                            many decades. I made this map to show how that
-                            development unfolded, using the year each
-                            property was built.
+                            This project started while I was reading about the history of 
+                            the Twin Cities. I found myself wanting a way to easily visualize 
+                            the expansion of development.
                         </p>
 
                     </div>
@@ -185,7 +184,7 @@
                         </a>
 
                         <figcaption>
-                            Screenshot of the interactive map. Select the image to view it full size.
+                            My free student developer subscribtion to CARTO expired, so I can't link to the live map.
                         </figcaption>
 
                     </figure>
@@ -197,10 +196,7 @@
 
                 <section class="project-section">
 
-                    <h2>
-                        Reading the Map
-                    </h2>
-
+        
                     <div class="map-legend">
 
                         <a href="../photos/twin_cities_legend.png">
@@ -214,10 +210,10 @@
 
                         <p>
                             Each point is colored by the year the property
-                            was built. Pale yellow marks the oldest
-                            properties, from 1840 to 1900, and the colors
-                            shift through green and teal to dark blue for
-                            the newest, built since 1980.
+                            was built. For effective mapping, I used created a 
+                            "decade" field, and categorized the year built by
+                            dividing by ten, rounding down, and multiplying by 10.
+                        
                         </p>
 
                     </div>
@@ -248,7 +244,7 @@
                             </h3>
 
                             <p>
-                                Users set a date range to see which properties were built in that period.
+                                User can set a date range.
                             </p>
 
                         </div>
@@ -266,6 +262,8 @@
 
                             <p>
                                 A chart shows the share of properties that are owner occupied.
+                                This was mostly intended as a proxy for distinguishing commerical
+                                versus residential development.
                             </p>
 
                         </div>
@@ -304,11 +302,16 @@
                     <div class="project-text">
 
                         <p>
-                            Before the CARTO map, I built an early version
-                            in ArcGIS Dashboards. It covered only
-                            Minneapolis and paired a year built slider with
-                            a chart of development by decade and an optional
-                            zoning layer.
+                            Before the CARTO map, I built a version
+                            in of this in ArcGIS Dashboards. I originally chose 
+                            dashboards because Experience Builder didn't have the 
+                            slider filter, which was important to this project. 
+                            
+                            I moved to CARTO for more creative control of the layout. I strongly prefer
+                            the CARTO version, but found that the slider filter is
+                            significantly faster in Dashboards. This surprised me, 
+                            because CARTO is reputated for being able to quickly load 
+                            and query large datasets.
                         </p>
 
                     </div>
@@ -325,7 +328,7 @@
                         </a>
 
                         <figcaption>
-                            Screenshot of the prototype. Select the image to view it full size.
+                            Screenshot of the prototype in Dashboards.
                         </figcaption>
 
                     </figure>
