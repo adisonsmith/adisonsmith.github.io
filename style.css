@@ -888,6 +888,46 @@ a {
     color: #6b746f;
 }
 
+.prototype-notes {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 40px;
+
+    margin-top: 40px;
+}
+
+.prototype-notes[hidden] {
+    display: none;
+}
+
+.prototype-notes > div {
+    padding-top: 22px;
+
+    border-top: 2px solid #d4dcd8;
+}
+
+.prototype-notes h3 {
+    margin: 0 0 12px;
+
+    font-size: 1.25rem;
+}
+
+.prototype-notes p {
+    margin: 0 0 14px;
+
+    color: #53615c;
+}
+
+@media (max-width: 700px) {
+    .prototype-notes {
+        grid-template-columns: 1fr;
+
+        gap: 28px;
+    }
+}
+
 .map-legend {
     display: grid;
 
