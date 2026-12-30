@@ -178,24 +178,6 @@ a {
     padding-bottom: 90px;
 }
 
-/* three cards per row on wide screens (two on tablets, one on phones) */
-@media (min-width: 1000px) {
-    .home-page .home-grid {
-        grid-template-columns:
-            repeat(3, minmax(0, 1fr));
-
-        gap: 26px;
-    }
-
-    .home-grid .project-content {
-        padding: 22px;
-    }
-
-    .home-grid .project-card h2 {
-        font-size: 1.25rem;
-    }
-}
-
 /* translucent cards: lower 0.74 to see more of the photo */
 .home-grid .project-card {
     border-color: rgba(255, 255, 255, 0.55);
@@ -547,6 +529,25 @@ a {
 
 .project-link:hover {
     text-decoration: underline;
+}
+
+
+/* three cards per row on wide screens (two on tablets, one on phones) */
+@media (min-width: 1000px) {
+    .project-grid {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        gap: 26px;
+    }
+
+    .project-card .project-content {
+        padding: 22px;
+    }
+
+    .project-grid .project-card h2 {
+        font-size: 1.25rem;
+    }
 }
 
 
