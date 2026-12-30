@@ -491,6 +491,12 @@ a {
     background: #ffffff;
 }
 
+/* whole dashboard, on its own background color */
+.dashboard-thumbnail {
+    object-fit: contain;
+    background: #f4f0ef;
+}
+
 .project-content {
     padding: 28px;
 }
@@ -852,6 +858,28 @@ a {
 
 .wind-intro p:last-child {
     margin-bottom: 0;
+}
+
+.dashboard-image {
+    margin: 25px 0 0;
+}
+
+.dashboard-image img {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    border: 1px solid #e2e8e5;
+    border-radius: 8px;
+}
+
+.dashboard-image figcaption {
+    margin-top: 10px;
+
+    font-size: 0.9rem;
+
+    color: #6b746f;
 }
 
 .featured-project-image {
