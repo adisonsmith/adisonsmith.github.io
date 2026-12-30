@@ -948,6 +948,18 @@ a {
     border-radius: 8px;
 }
 
+.filter-image img {
+    border: 1px solid #e2e8e5;
+}
+
+.section-discussion {
+    margin-top: 36px;
+}
+
+.section-discussion[hidden] {
+    display: none;
+}
+
 .map-legend p {
     margin: 0;
 
