@@ -344,11 +344,11 @@ a {
     display: flex;
     flex-wrap: wrap;
 
-    gap: 10px;
+    gap: 8px;
 }
 
 .filter-button {
-    padding: 9px 18px;
+    padding: 9px 14px;
 
     border: 1px solid #c4d0cb;
     border-radius: 6px;
