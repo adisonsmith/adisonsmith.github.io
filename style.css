@@ -1643,9 +1643,31 @@ a {
     outline-offset: 2px;
 }
 
+/* taller row, so the maps are easier to see */
+#inspiration .photo-scroller {
+    --photo-row-height: 400px;
+}
+
+#inspiration .scroll-photo {
+    /* room for the caption under narrow maps */
+    min-width: 230px;
+}
+
+#inspiration .scroll-photo img {
+    max-width: min(700px, 82vw);
+}
+
+.scroll-photo figcaption a {
+    color: #294c40;
+}
+
 @media (max-width: 700px) {
     .photo-scroller {
         --photo-row-height: 240px;
+    }
+
+    #inspiration .photo-scroller {
+        --photo-row-height: 320px;
     }
 }
 
