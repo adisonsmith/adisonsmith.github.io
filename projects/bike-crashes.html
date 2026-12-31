@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="Predicting bike crashes in Minneapolis with a random forest model, a project by Adison Smith"
+    >
+
+    <title>Predicting Bike Crashes in Minneapolis | Adison Smith</title>
+
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="site-header">
+
+        <div class="container header-inner">
+
+            <a href="../index.html" class="logo">
+                Adison Smith
+            </a>
+
+            <button
+                class="menu-toggle"
+                type="button"
+                aria-label="Open menu"
+                aria-expanded="false"
+                aria-controls="main-nav"
+            >
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="main-nav" id="main-nav">
+
+                <a href="../index.html">
+                    Home
+                </a>
+
+                <a href="../projects.html" class="active">
+                    Projects
+                </a>
+
+                <a href="../about.html">
+                    About Me
+                </a>
+                <a href="../resume.html">Resume</a>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <main>
+
+        <!-- PROJECT INTRO -->
+
+        <section class="project-detail">
+
+            <div class="container">
+
+                <div class="project-header">
+
+                    <a
+                        href="../projects.html"
+                        class="back-link"
+                    >
+                        ← All Projects
+                    </a>
+
+
+                    <p class="eyebrow">
+                        PYTHON · SCIKIT-LEARN · ARCGIS PRO
+                    </p>
+
+
+                    <h1>
+                        Predicting Bike Crashes in Minneapolis
+                    </h1>
+
+
+                    <p class="project-intro">
+                        A random forest model that predicts bike crashes on
+                        Minneapolis streets from traffic, speed limits,
+                        and zoning.
+                    </p>
+
+                </div>
+
+
+                <!-- PROJECT INFORMATION -->
+
+                <div class="project-meta">
+
+                    <div>
+
+                        <span class="meta-label">
+                            Tools
+                        </span>
+
+                        <p>
+                            Python, scikit-learn, ArcGIS Pro
+                        </p>
+
+                    </div>
+
+
+                    <div>
+
+                        <span class="meta-label">
+                            Project Type
+                        </span>
+
+                        <p>
+                            Machine Learning &amp; Spatial Analysis (group project)
+                        </p>
+
+                    </div>
+
+
+                    <div>
+
+                        <span class="meta-label">
+                            Study Area
+                        </span>
+
+                        <p>
+                            Minneapolis, Minnesota
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- OVERVIEW -->
+
+                <section class="project-section">
+
+                    <h2>
+                        Overview
+                    </h2>
+
+                    <div class="project-text">
+
+                        <p>
+                            This was a collaborative group project with two
+                            classmates. We set out to learn how bike
+                            infrastructure affects crash rates. There was no data
+                            on how many people bike each street, so bike lanes would
+                            have looked more dangerous just because more people
+                            ride on them.
+                        </p>
+
+                        <p>
+                            We changed the question: can we predict where
+                            crashes happen from vehicle traffic, speed limits,
+                            and zoning?
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- METHODS -->
+
+                <section class="project-section">
+
+                    <h2>
+                        Methods
+                    </h2>
+
+                    <div class="methods-grid">
+
+                        <div class="method">
+
+                            <span class="method-number">
+                                01
+                            </span>
+
+                            <h3>
+                                Join the Data
+                            </h3>
+
+                            <p>
+                                We spatially joined speed limits, zoning, and bike crash records to road segments with traffic counts, then clipped them to Minneapolis and removed highways.
+                            </p>
+
+                        </div>
+
+                        <div class="method">
+
+                            <span class="method-number">
+                                02
+                            </span>
+
+                            <h3>
+                                Train the Model
+                            </h3>
+
+                            <p>
+                                A random forest regression learned from 80% of the road segments. We held back the other 20% for testing.
+                            </p>
+
+                        </div>
+
+                        <div class="method">
+
+                            <span class="method-number">
+                                03
+                            </span>
+
+                            <h3>
+                                Tune and Test
+                            </h3>
+
+                            <p>
+                                A randomized search with cross-validation chose the model settings. We then checked its predictions against the test roads.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- MODEL RESULTS -->
+
+                <section class="project-section">
+
+                    <h2>
+                        How Well It Worked
+                    </h2>
+
+                    <div class="map-legend filter-image">
+
+                        <a href="../photos/bike_crash_scatter.png">
+
+                            <img
+                                src="../photos/bike_crash_scatter.png"
+                                alt="Scatter plot of actual and predicted bike crashes per road segment. Predictions stay between 1 and 8, while actual crashes go up to 14"
+                            >
+
+                        </a>
+
+                        <p>
+                            On average, predictions were off by about one crash
+                            per road segment (mean absolute error of 1.18). The
+                            model explained about 39% of the variation in crashes
+                            (R² = 0.39). It did best on streets with few crashes
+                            and predicted too few on the most dangerous ones.
+                        </p>
+
+                    </div>
+
+                    <figure class="dashboard-image">
+
+                        <a href="../photos/bike_crash_test.jpg">
+
+                            <img
+                                src="../photos/bike_crash_test.jpg"
+                                alt="Two maps of the test roads in Minneapolis, showing real crashes on the left and the model's predicted crashes on the right"
+                            >
+
+                        </a>
+
+                        <figcaption>
+                            Real and predicted crashes on the test roads. Select the image to view it full size.
+                        </figcaption>
+
+                    </figure>
+
+                </section>
+
+
+                <!-- INFLUENTIAL VARIABLES -->
+
+                <section class="project-section">
+
+                    <h2>
+                        What Mattered Most
+                    </h2>
+
+                    <div class="map-legend filter-image">
+
+                        <a href="../photos/bike_crash_zoning.png">
+
+                            <img
+                                src="../photos/bike_crash_zoning.png"
+                                alt="Bar chart of total predicted bike crashes by zoning type. Urban Neighborhood 2 is highest, at over 700, followed by Urban Neighborhood 1, at about 500"
+                            >
+
+                        </a>
+
+                        <p>
+                            We shuffled one variable at a time to see how much
+                            worse the predictions got. Road segment length mattered
+                            most, since longer segments have more room for crashes.
+                            Zoning came next, then speed limit, then traffic volume.
+                            Urban Neighborhood zones had the most predicted
+                            crashes in total.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SPEED LIMIT TEST -->
+
+                <section class="project-section">
+
+                    <h2>
+                        Testing a Lower Speed Limit
+                    </h2>
+
+                    <div class="project-text">
+
+                        <p>
+                            Most of the roads had 30 mph speed limits. We lowered
+                            those in Urban Neighborhood zones to 20 mph and ran the
+                            model again. It predicted fewer crashes on many of
+                            those streets.
+                        </p>
+
+                    </div>
+
+                    <div class="image-pair">
+
+                        <figure>
+
+                            <a href="../photos/bike_crash_before.jpg">
+
+                                <img
+                                    src="../photos/bike_crash_before.jpg"
+                                    alt="Map of predicted bike crashes on Minneapolis roads with current speed limits. Most roads outside downtown are blue, for 3 to 4 crashes"
+                                >
+
+                            </a>
+
+                            <figcaption>
+                                Before: current speed limits
+                            </figcaption>
+
+                        </figure>
+
+                        <figure>
+
+                            <a href="../photos/bike_crash_after.jpg">
+
+                                <img
+                                    src="../photos/bike_crash_after.jpg"
+                                    alt="Map of predicted bike crashes after lowering speed limits. Many more roads are white, for 1 to 2 crashes"
+                                >
+
+                            </a>
+
+                            <figcaption>
+                                After: 20 mph in Urban Neighborhood zones
+                            </figcaption>
+
+                        </figure>
+
+                    </div>
+
+                    <p class="color-key">
+                        Predicted crashes per road segment:
+                        <span><i style="background: #ffffff"></i>1–2</span>
+                        <span><i style="background: #5b82f0"></i>3–4</span>
+                        <span><i style="background: #44517f"></i>5–9</span>
+                    </p>
+
+                    <p class="map-credit">
+                        Basemap: Esri, TomTom, Garmin, FAO, NOAA, USGS,
+                        © OpenStreetMap contributors, and the GIS User Community
+                    </p>
+
+                </section>
+
+
+                <!-- LIMITATIONS -->
+
+                <section class="project-section">
+
+                    <h2>
+                        Limitations and Next Steps
+                    </h2>
+
+                    <div class="project-text">
+
+                        <p>
+                            The model shows patterns, not causes, so the speed limit
+                            test is a prediction and not proof that lower limits
+                            would prevent crashes. It also leaves out bike lanes
+                            and bike traffic, and it only covers Minneapolis.
+                        </p>
+
+                        <p>
+                            Next, we would add bike infrastructure, road type, and
+                            socioeconomic data, try other models, and test the
+                            approach in other cities.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SKILLS -->
+
+                <section class="project-section">
+
+                    <h2>
+                        Skills
+                    </h2>
+
+                    <div class="skill-list">
+
+                        <span>Python</span>
+                        <span>scikit-learn</span>
+                        <span>Machine Learning</span>
+                        <span>ArcGIS Pro</span>
+                        <span>Spatial Joins</span>
+                        <span>Data Visualization</span>
+
+                    </div>
+
+                </section>
+
+
+                <!-- BOTTOM NAVIGATION -->
+
+                <div class="project-bottom-nav">
+
+                    <a href="../projects.html">
+                        ← Back to Projects
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="site-footer">
+
+        <div class="container footer-inner">
+
+            <p>
+                © 2026 Adison Smith
+            </p>
+
+            <a
+                href="https://github.com/adisonsmith"
+                target="_blank"
+            >
+                GitHub
+            </a>
+
+        </div>
+
+    </footer>
+
+
+    <script src="../menu.js"></script>
+
+</body>
+
+</html>
