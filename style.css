@@ -875,7 +875,8 @@ a {
     margin: 25px 0 0;
 }
 
-.dashboard-image img {
+.dashboard-image img,
+.dashboard-image video {
     display: block;
 
     width: 100%;

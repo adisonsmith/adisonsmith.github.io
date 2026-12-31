@@ -166,24 +166,34 @@
                 </section>
 
 
-                <!-- DASHBOARD IMAGE: click to open full size -->
+                <!-- DASHBOARD VIDEO: plays by itself, silent, and loops -->
 
                 <section class="project-section">
 
 
                     <figure class="dashboard-image">
 
-                        <a href="../photos/pollution_dashboard.png">
+                        <video
+                            id="dashboard-video"
+                            src="../videos/pollution_dashboard.mp4"
+                            poster="../photos/pollution_dashboard_poster.jpg"
+                            width="1600"
+                            height="834"
+                            autoplay
+                            muted
+                            loop
+                            playsinline
+                            controls
+                            aria-label="Silent recording of the dashboard. Choosing Feedlots, Solid Waste, then Tanks changes the shading on the county map and the counties in the top ten chart"
+                        >
 
-                            <img
-                                src="../photos/pollution_dashboard.png"
-                                alt="Screenshot of the dashboard: a map of Minnesota counties shaded by number of pollution sites, a pollution type filter, and a bar chart of the top ten counties led by Hennepin"
-                            >
+                            <!-- shown if the video can't play -->
+                            <img src="../photos/pollution_dashboard.png" alt="Screenshot of the dashboard">
 
-                        </a>
+                        </video>
 
                         <figcaption>
-                            Screenshot of the dashboard because it was hosted on my UMN Esri account, which will soon end.
+                            Recording of the dashboard, because it was hosted on my UMN Esri account, which will soon end.
                         </figcaption>
 
                     </figure>
@@ -376,6 +386,15 @@
 
 
     <script src="../menu.js"></script>
+
+    <!-- don't autoplay for visitors who have motion turned off -->
+    <script>
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            var video = document.getElementById("dashboard-video");
+            video.removeAttribute("autoplay");
+            video.pause();
+        }
+    </script>
 
 </body>
 
