@@ -120,12 +120,12 @@ const CHARTS = {
   unreported: { draw: drawUnreported, label: 'Ten dots with one filled in: about 1 in 10 collisions is reported' }
 };
 
-// The twelve bars under the map. While the year plays, later months stay empty.
-function drawBars(box, month, playing) {
+// The twelve bars under the map. The current month is highlighted.
+function drawBars(box, month) {
   const biggest = Math.max(...CHART_DATA.months);
   box.innerHTML = CHART_DATA.months.map((count, i) => {
-    const now = i + 1 === month, hidden = playing && i + 1 > month;
+    const now = i + 1 === month;
     const number = now ? count.toLocaleString('en-US') : '';
-    return `<div class="${now ? 'now' : ''}">${number}<i style="height:${hidden ? 2 : (count / biggest) * (box.clientHeight - 48)}px"></i>${MONTHS[i].slice(0, window.innerWidth > 800 ? 3 : 1)}</div>`;
+    return `<div class="${now ? 'now' : ''}">${number}<i style="height:${(count / biggest) * (box.clientHeight - 48)}px"></i>${MONTHS[i].slice(0, window.innerWidth > 800 ? 3 : 1)}</div>`;
   }).join('');
 }

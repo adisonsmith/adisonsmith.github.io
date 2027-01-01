@@ -94,7 +94,7 @@ function update(redraw = false) {
   byId('month-name').textContent = month ? MONTHS[month - 1] : '2016 to 2025';
   byId('month-count').textContent = `${count.toLocaleString('en-US')} crashes${month ? ' over ten years' : ''}`;
   slider.setAttribute('aria-valuetext', month ? MONTHS[month - 1] : 'All months');
-  drawBars(byId('bars'), month, current.step.month === 'year');
+  drawBars(byId('bars'), month);
   // The counts are for the whole state, so hide them when the map is zoomed in.
   const statewide = current.step.view === 'state';
   byId('month-label').hidden = !statewide || missingOn;
