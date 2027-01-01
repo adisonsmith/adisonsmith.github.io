@@ -1,0 +1,320 @@
+body {
+  margin: 0;
+  background: #111;
+  color: #eee;
+  color-scheme: dark;
+  font: 1.05rem/1.5 system-ui, sans-serif;
+}
+
+/* The stage stays pinned to the screen while the cards scroll over it. */
+#stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh; /* leaves room for the address bar on phones */
+  overflow: hidden;
+}
+
+#map {
+  position: absolute;
+  inset: 0;
+  z-index: 0; /* keeps the map's own buttons underneath the charts */
+  pointer-events: none;
+}
+
+/* The zoom buttons only appear at the end, when they can be used. */
+body:not(.exploring) .mapboxgl-ctrl-top-right,
+body:not(.exploring) .maplibregl-ctrl-top-right {
+  display: none;
+}
+
+.exploring #map {
+  pointer-events: auto;
+}
+
+/* Month name, and the bars under the map */
+#month-label {
+  position: absolute;
+  top: 12px;
+  right: 60px; /* clear of the zoom buttons */
+  text-align: right;
+  text-shadow: 0 0 6px #111, 0 0 6px #111;
+  pointer-events: none;
+}
+
+#month-name {
+  display: block;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+#bars {
+  position: absolute;
+  right: 60px;
+  bottom: 36px;
+  left: 500px;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  height: 125px;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+#bars.on {
+  opacity: 1;
+}
+
+#bars div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #c4c4cc;
+  font-size: 0.85rem;
+  text-align: center;
+  text-shadow: 0 0 4px #111, 0 0 4px #111;
+}
+
+#bars i {
+  background: #7c7c86;
+}
+
+#bars .now {
+  color: #fff;
+  font-weight: 700;
+}
+
+#bars .now i {
+  background: #ffd27a;
+}
+
+/* Charts cover the map when their card is on screen. */
+#chart {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 32px 40px 32px 500px;
+  background: #111;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s, visibility 0.5s;
+}
+
+#chart.on {
+  opacity: 1;
+  visibility: visible;
+}
+
+#chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#chart text {
+  fill: #c4c4cc;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+#chart .strong {
+  fill: #fff;
+  font-weight: 700;
+}
+
+#chart path {
+  pointer-events: none;
+}
+
+#tip {
+  position: fixed;
+  z-index: 3;
+  padding: 0.35rem 0.6rem;
+  background: #eee;
+  color: #111;
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+
+/* Cards. Pulled up so they start on top of the stage, not below it. */
+#steps {
+  position: relative;
+  z-index: 1;
+  margin-top: -100vh;
+  margin-top: -100svh;
+  pointer-events: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 125vh;
+  padding: 0 32px;
+}
+
+.step:first-child,
+.step:last-child {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Tall, so there is room to scroll through twelve months. */
+.year {
+  align-items: flex-start;
+  min-height: 520vh;
+}
+
+.year .card {
+  position: sticky;
+  top: 32vh;
+}
+
+.card {
+  box-sizing: border-box;
+  width: 420px;
+  padding: 1.25rem 1.4rem;
+  background: rgb(24 24 27 / 94%);
+  pointer-events: auto;
+}
+
+.card h1,
+.card h2,
+footer h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.card h1 {
+  font-size: 2.3rem;
+  line-height: 1.1;
+}
+
+.card p {
+  margin: 0.75rem 0 0;
+}
+
+.card .note {
+  color: #c4c4cc;
+  font-size: 0.9rem;
+}
+
+.card label {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+.card input {
+  display: block;
+  width: 100%;
+  height: 2rem;
+  margin: 0;
+  accent-color: #ffd27a;
+}
+
+footer {
+  position: relative;
+  z-index: 2;
+  padding: 3rem 32px;
+  background: #18181b;
+}
+
+footer > div {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+footer a {
+  color: #ffd27a;
+}
+
+summary {
+  padding: 0.75rem 0;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid #3a3a40;
+  text-align: right;
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+@media (max-width: 800px) {
+  .step {
+    align-items: flex-end;
+    padding: 0 10px 34px;
+  }
+
+  .card {
+    width: 100%;
+    padding: 1rem 1.1rem;
+    font-size: 1rem;
+  }
+
+  .card h1 {
+    font-size: 1.7rem;
+  }
+
+  .card h2 {
+    font-size: 1.35rem;
+  }
+
+  .year .card {
+    top: auto;
+    bottom: 34px;
+  }
+
+  #month-name {
+    font-size: 1.4rem;
+  }
+
+  #bars {
+    right: 16px;
+    bottom: 40%;
+    left: 16px;
+    height: 84px;
+  }
+
+  #chart {
+    padding: 16px 14px 44vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bars,
+  #chart {
+    transition: none;
+  }
+}
+
+#message {
+  position: fixed;
+  z-index: 4;
+  top: 1rem;
+  left: 1rem;
+  right: 1rem;
+  max-width: 32rem;
+  margin: 0;
+  padding: 1rem;
+  background: #fff;
+  color: #111;
+}
+
+[hidden] {
+  display: none !important;
+}
