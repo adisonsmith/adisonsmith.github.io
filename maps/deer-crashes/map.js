@@ -39,29 +39,32 @@ if (!TOKEN.startsWith('pk.')) {
   map.on('load', () => {
     map.addSource('crashes', { type: 'geojson', data: CRASHES });
 
-    // Put the dots under the first label layer, so place names stay readable.
-    const firstLabel = map.getStyle().layers.find((layer) => layer.type === 'symbol');
-
+    // The basemap is Mapbox Standard at night, so:
+    //   slot 'middle' puts a layer above the roads and below the place names
+    //   emissive-strength 1 keeps its color bright instead of dimmed by the night light
     map.addLayer({
       id: 'crash-points',
       type: 'circle',
+      slot: 'middle',
       source: 'crashes',
       paint: {
         'circle-color': '#ffd27a',
         'circle-opacity': 0.5,
+        'circle-emissive-strength': 1,
         // Dots grow as you zoom in: [zoom, radius, zoom, radius, ...]
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 1.4, 8, 2.8, 12, 6]
       }
-    }, firstLabel?.id);
+    });
 
     map.addSource('busy-counties', { type: 'geojson', data: BUSY_COUNTIES });
     map.addLayer({
       id: 'busy-counties',
       type: 'line',
+      slot: 'middle',
       source: 'busy-counties',
       layout: { visibility: 'none' },
-      paint: { 'line-color': '#ffffff', 'line-width': 1.5, 'line-opacity': 0.8 }
-    }, firstLabel?.id);
+      paint: { 'line-color': '#ffffff', 'line-width': 1.5, 'line-opacity': 0.8, 'line-emissive-strength': 1 }
+    });
 
     startStory(map);
   });
