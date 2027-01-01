@@ -16,8 +16,8 @@ const STORY = [
   {
     title: 'When and where do deer crashes happen in Minnesota?',
     text: [
-      'Each dot is a deer-vehicle collision (DCV) reported in Minnesota from 2016 through 2025. There were 10,785 total.',
-      'Between 2016 and 2021, 18 people died. Fifteen of them were on motorcycles.'
+      'Each dot is a deer-vehicle collision (DVC) reported in Minnesota from 2016 through 2025. There were 10,785 total.',
+      'From 2016 through 2020, 18 people died. Fifteen of them were on motorcycles.'
     ],
     note: 'Scroll to move through the months.',
     show: 'map', month: 0, view: 'state'
@@ -46,7 +46,7 @@ const STORY = [
       'Daylight saving time ends in early November, so it gets dark an hour earlier.',
       'Between 5 and 6 pm, crashes jump from 25 in the two weeks before to 238 in the two weeks after. Across the whole day, they rise 24%.'
     ],
-    note: 'Breeding season peaks then too, so these variables are probably playing off eachother.',
+    note: 'Ten years combined. Breeding season peaks then too, so both are probably adding to the jump.',
     show: 'clock'
   },
   // 4. Where?
@@ -60,7 +60,7 @@ const STORY = [
     title: 'More deer, or more drivers?',
     text: [
       'Probably both. About half of Minnesotans live in these seven counties, so there are more drivers on the road.',
-      'A University of Minnesota study for MnDOT compared roads across the state. Heavy traffic and high deer numbers were the strongest signs of a high collisiom road.'
+      'A University of Minnesota study for MnDOT compared roads across the state. Heavy traffic and high deer numbers were the strongest signs of a high-collision road.'
     ],
     show: 'map', month: 0, view: 'corridor', outline: true
   },
