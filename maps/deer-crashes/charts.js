@@ -67,7 +67,7 @@ function drawClock(svg) {
   const biggest = Math.max(...CHART_DATA.before, ...CHART_DATA.after);
   const cw = W / hours.length;
   let out = '';
-  [[CHART_DATA.before, 'Two weeks before the clocks change'], [CHART_DATA.after, 'Two weeks after']].forEach(([counts, title], row) => {
+  [[CHART_DATA.before, 'Week before the clocks change'], [CHART_DATA.after, 'Week after']].forEach(([counts, title], row) => {
     const base = row * half + half - 34, tallest = half - 88;
     out += `<text class="strong" x="2" y="${row * half + 20}">${title}</text><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#555"/>`;
     hours.forEach((hour, i) => {
@@ -116,7 +116,7 @@ const CHARTS = {
   counties: { draw: drawCounties, table: true },
   sunset: { draw: (svg) => drawSunset(svg, false), label: 'Crashes by week and hour, with sunset and sunrise lines' },
   november: { draw: (svg) => drawSunset(svg, true), label: 'Crashes by week and hour, with November from 5 to 8 pm marked' },
-  clock: { draw: drawClock, label: 'Crashes by hour in the two weeks before and after the November clock change' },
+  clock: { draw: drawClock, label: 'Crashes by hour in the week before and the week after the November clock change' },
   unreported: { draw: drawUnreported, label: 'Ten dots with one filled in: about 1 in 10 collisions is reported' }
 };
 

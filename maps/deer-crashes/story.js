@@ -45,9 +45,10 @@ const STORY = [
     title: 'Fall back',
     text: [
       'Daylight saving time ends in early November, so it gets dark an hour earlier.',
-      'Between 5 and 6 pm, crashes jump from 25 in the two weeks before to 238 in the two weeks after. Across the whole day, they rise 24%.'
+      'In the week before the change, 19 crashes happened between 5 and 6 pm. In the week after, 120 did.',
+      'The total for the day didn’t clearly change, so the clocks seem to move crashes into rush hour, not add more.'
     ],
-    note: 'Ten years combined. Breeding season peaks then too, so both are probably adding to the jump.',
+    note: 'Ten years combined. “About the data” explains how breeding season was accounted for.',
     show: 'clock'
   },
   // 4. Where?
