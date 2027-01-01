@@ -27,8 +27,8 @@ const STORY = [
   {
     title: 'Crashes peak in November',
     text: [
-      'Crashes fall to their lowest point in August, then climb. November has 2,186, more than four times the August total.',
-      'It is the peak of deer breeding season, so they are much more mobile.'
+      'Crashes fall to their lowest point in August, then climb. November has 2,186, almost four times the average for all months.',
+      'November is the peak of deer breeding season, so they are much more mobile.'
     ],
     show: 'map', month: 'year', view: 'state'
   },
@@ -45,8 +45,7 @@ const STORY = [
     title: 'Fall back',
     text: [
       'Daylight saving time ends in early November, so it gets dark an hour earlier.',
-      'In the week before the change, 19 crashes happened between 5 and 6 pm. In the week after, 120 did.',
-      'The total for the day didn’t clearly change, so the clocks seem to move crashes into rush hour, not add more.'
+      'In the week before the change, 19 crashes happened between 5 and 6 pm. In the week after, 120 did.'
     ],
     note: 'Ten years combined. “About the data” explains how breeding season was accounted for.',
     show: 'clock'
@@ -80,9 +79,9 @@ const STORY = [
     title: 'Most collisions are not reported',
     text: [
       'The same study surveyed roads for deer carcasses, then compared them with the state’s records. On the roads they checked, they estimated that only about 1 in 10 was reported.',
-      'Reports are also falling, from 1,295 in 2016 to 741 in 2025. The study saw a similar drop in earlier years and thinks fewer people reporting is more likely than fewer crashes.'
+      'Reports are also falling, from 1,295 in 2016 to 741 in 2025. The study saw a similar drop in earlier years and suggests that fewer people reporting is more likely than fewer crashes.'
     ],
-    note: 'The blue dots are an illustration, not real crash locations. Nine are placed at random near each reported crash.',
+    note: 'The blue dots are hypothetical crash locations. Nine are placed at random near each reported crash.',
     show: 'map', month: 0, view: 'state', missing: true
   },
   // 7. What now?
