@@ -143,6 +143,69 @@ body:not(.exploring) .maplibregl-ctrl-top-right {
   height: 100%;
 }
 
+#chart svg.off {
+  display: none;
+}
+
+/* Table of counties. It fills the chart area, so the rows share the height. */
+#county-table {
+  height: 100%;
+  max-height: 46rem;
+  font-size: 1rem;
+  line-height: 1.15;
+}
+
+#county-table th,
+#county-table td {
+  padding: 1px 0.5rem;
+  border-color: #2c2c32;
+}
+
+#county-table thead th {
+  color: #c4c4cc;
+  font-size: 0.85rem;
+  font-weight: 400;
+  vertical-align: bottom;
+}
+
+#county-table th:nth-child(2),
+#county-table thead th:nth-child(3) {
+  text-align: left;
+}
+
+#county-table tbody td:first-child {
+  width: 1.5rem;
+  color: #c4c4cc;
+  text-align: right;
+}
+
+#county-table tbody th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#county-table .bar-cell {
+  width: 45%;
+}
+
+#county-table .bar-cell i {
+  display: block;
+  height: 0.8rem;
+  background: #7c7c86;
+}
+
+#county-table .seven .bar-cell i {
+  background: #ffd27a;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 #chart text {
   fill: #c4c4cc;
   font-size: 14px;
@@ -322,6 +385,23 @@ td:first-child {
 
   #chart {
     padding: 16px 14px 44vh;
+  }
+
+  #county-table {
+    font-size: 0.85rem;
+  }
+
+  #county-table thead th {
+    font-size: 0.75rem;
+  }
+
+  #county-table th,
+  #county-table td {
+    padding: 0 0.3rem;
+  }
+
+  #county-table .bar-cell {
+    width: 30%;
   }
 }
 

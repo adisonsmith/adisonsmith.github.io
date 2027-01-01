@@ -82,7 +82,9 @@ function update(redraw = false) {
 
   if (chart) {
     const svg = byId('chart').querySelector('svg');
-    svg.setAttribute('aria-label', chart.label);
+    byId('county-table').hidden = !chart.table;
+    svg.classList.toggle('off', Boolean(chart.table));
+    if (chart.label) svg.setAttribute('aria-label', chart.label);
     chart.draw(svg);
     return;
   }

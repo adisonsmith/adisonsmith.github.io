@@ -4,6 +4,7 @@
 //            'sunset'      crashes by week and hour, with the sunset line
 //            'november'    the same chart, with November evenings marked
 //            'clock'       before and after the clock change
+//            'counties'    table of the counties with the most crashes
 //            'unreported'  ten circles, one filled in (not used now)
 //   month  for the map: 0 is all months, 1 is January, 12 is December,
 //          and 'year' plays through every month as people scroll
@@ -54,6 +55,15 @@ const STORY = [
     title: 'Half the crashes are in 7 counties',
     text: ['Seven counties, from the Twin Cities to St. Cloud, hold 52% of the crashes on this map. They cover about 5% of Minnesota.'],
     show: 'map', month: 0, view: 'corridor', outline: true
+  },
+  {
+    title: 'Which counties have the most crashes?',
+    text: [
+      'Stearns has the most, just ahead of Hennepin, which has almost eight times as many people.',
+      'For every 10,000 residents, Sherburne has about 12 times as many crashes as Hennepin.'
+    ],
+    note: 'Yellow bars are the seven counties from the last map. Waseca’s high rate could be deer, traffic, or how crashes are reported.',
+    show: 'counties'
   },
   // 5. Why there?
   {

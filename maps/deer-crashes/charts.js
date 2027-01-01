@@ -95,7 +95,25 @@ function drawUnreported(svg) {
   svg.innerHTML = out;
 }
 
+// Table of the counties with the most crashes. Change TOP_COUNTIES to show more or fewer.
+const TOP_COUNTIES = 15;
+
+function drawCounties() {
+  const seven = BUSY_COUNTIES.features.map((county) => county.properties.name);
+  const rows = COUNTY_DATA.slice(0, TOP_COUNTIES);
+  const most = rows[0][1];
+  document.querySelector('#county-table tbody').innerHTML = rows.map(([name, crashes, residents], i) => `
+    <tr class="${seven.includes(name) ? 'seven' : ''}">
+      <td>${i + 1}</td>
+      <th scope="row">${name}</th>
+      <td class="bar-cell"><i style="width:${(crashes / most) * 100}%"></i></td>
+      <td>${crashes.toLocaleString('en-US')}</td>
+      <td>${(crashes / residents * 10000 / 10).toFixed(1)}</td>
+    </tr>`).join('');
+}
+
 const CHARTS = {
+  counties: { draw: drawCounties, table: true },
   sunset: { draw: (svg) => drawSunset(svg, false), label: 'Crashes by week and hour, with sunset and sunrise lines' },
   november: { draw: (svg) => drawSunset(svg, true), label: 'Crashes by week and hour, with November from 5 to 8 pm marked' },
   clock: { draw: drawClock, label: 'Crashes by hour in the two weeks before and after the November clock change' },
