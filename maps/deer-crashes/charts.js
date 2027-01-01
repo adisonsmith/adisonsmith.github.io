@@ -67,7 +67,7 @@ function drawClock(svg) {
   const biggest = Math.max(...CHART_DATA.before, ...CHART_DATA.after);
   const cw = W / hours.length;
   let out = '';
-  [[CHART_DATA.before, 'Week before the clocks change'], [CHART_DATA.after, 'Week after']].forEach(([counts, title], row) => {
+  [[CHART_DATA.before, 'Week before fall back'], [CHART_DATA.after, 'Week after']].forEach(([counts, title], row) => {
     const base = row * half + half - 34, tallest = half - 88;
     out += `<text class="strong" x="2" y="${row * half + 20}">${title}</text><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#555"/>`;
     hours.forEach((hour, i) => {
