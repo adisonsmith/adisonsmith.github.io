@@ -1,9 +1,4 @@
-// THE STORY. This is the file to edit.
-//
 // Each { ... } block is one card, shown in this order.
-//   title  the card's heading
-//   text   what it says. Each line in quotes is a paragraph.
-//   note   optional: smaller text at the end
 //   show   what fills the screen:
 //            'map'         the dot map
 //            'sunset'      crashes by week and hour, with the sunset line
@@ -14,16 +9,14 @@
 //          and 'year' plays through every month as people scroll
 //   view   for the map: 'state', 'corridor' or 'metro' (add places in VIEWS below)
 //   outline  optional, for the map: true draws the seven busiest counties
-//
-// Move a block to reorder the story. Delete one to cut it. Keep the commas.
 
 const STORY = [
   // 1. Why care?
   {
     title: 'When and where do deer crashes happen in Minnesota?',
     text: [
-      'Each dot is a deer crash reported in Minnesota from 2016 through 2025. There were 10,785 total.',
-      'In the first five of those years, 18 people died. Fifteen of them were on motorcycles.'
+      'Each dot is a deer-vehicle collision (DCV) reported in Minnesota from 2016 through 2025. There were 10,785 total.',
+      'Between 2016 and 2021, 18 people died. Fifteen of them were on motorcycles.'
     ],
     note: 'Scroll to move through the months.',
     show: 'map', month: 0, view: 'state'
@@ -32,13 +25,13 @@ const STORY = [
   {
     title: 'Crashes peak in November',
     text: [
-      'Crashes fall to their lowest point in August, then climb. November brings 2,186, more than four times the August total.',
-      'It is the peak of deer breeding season, so deer are on the move.'
+      'Crashes fall to their lowest point in August, then climb. November has 2,186, more than four times the August total.',
+      'It is the peak of deer breeding season, so they are much more mobile.'
     ],
     show: 'map', month: 'year', view: 'state'
   },
   {
-    title: 'The bright band is dusk',
+    title: 'The bright bands are dawn and dusk',
     text: [
       'Each column is a week and each row is an hour. Brighter cells had more crashes.',
       'The evening band bends with the sunset all year: around 9 pm in June, around 5 pm in November. Nearly a third of all crashes happen in the two hours after sunset.'
@@ -47,12 +40,12 @@ const STORY = [
   },
   // 3. The twist
   {
-    title: 'When the clocks change',
+    title: 'Fall back',
     text: [
       'Daylight saving time ends in early November, so it gets dark an hour earlier.',
-      'Between 5 and 6 pm, crashes jump from 25 in the two weeks before to 238 in the two weeks after. Across the whole day, they rise 24%. So there are more crashes, and many shift into rush hour.'
+      'Between 5 and 6 pm, crashes jump from 25 in the two weeks before to 238 in the two weeks after. Across the whole day, they rise 24%.'
     ],
-    note: 'Ten years combined. Breeding season peaks then too, so the clocks may not be the only cause.',
+    note: 'Breeding season peaks then too, so these variables are probably playing off eachother.',
     show: 'clock'
   },
   // 4. Where?
@@ -66,7 +59,7 @@ const STORY = [
     title: 'More deer, or more drivers?',
     text: [
       'Probably both. About half of Minnesotans live in these seven counties, so there are more drivers on the road.',
-      'A University of Minnesota study for MnDOT compared roads across the state. Heavy traffic and high deer numbers were the strongest signs of a high-crash road.'
+      'A University of Minnesota study for MnDOT compared roads across the state. Heavy traffic and high deer numbers were the strongest signs of a high collisiom road.'
     ],
     show: 'map', month: 0, view: 'corridor', outline: true
   },
