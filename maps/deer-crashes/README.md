@@ -2,7 +2,7 @@
 
 A scrolling map story about when and where deer crashes are reported in Minnesota, 2016 to 2025.
 
-Live page: https://adisonsmith.github.io/maps/deer-crashes/ (draft, not linked from the projects page yet).
+Live page: https://adisonsmith.github.io/maps/deer-crashes/ (not linked from the projects page yet).
 
 ## Files
 
@@ -29,7 +29,6 @@ The basemap is the Mapbox Studio style "Deer at dusk" (`adisonsmith/cic2xecsfkoc
 
 ## Before linking it from the projects page
 
-- Delete the `noindex` line in `index.html`.
 - Restrict the Mapbox token to `adisonsmith.github.io` in your Mapbox account.
 
 ## Data
