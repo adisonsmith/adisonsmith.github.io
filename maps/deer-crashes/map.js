@@ -67,6 +67,25 @@ if (!TOKEN.startsWith('pk.')) {
     });
 
     startStory(map);
+
+    // Once the map has settled, add the illustrated dots, hidden and under the real ones.
+    map.once('idle', () => {
+      map.addSource('missing', { type: 'geojson', data: makeMissing() });
+      map.addLayer({
+        id: 'missing-points',
+        type: 'circle',
+        slot: 'middle',
+        source: 'missing',
+        paint: {
+          'circle-color': '#86b4e0',
+          'circle-opacity': 0,
+          'circle-opacity-transition': { duration: 1800 },
+          'circle-emissive-strength': 1,
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 0.9, 8, 1.8, 12, 4]
+        }
+      }, 'crash-points');
+      showMissing();
+    });
   });
 
   // A bad token or a bad style URL shows up here.

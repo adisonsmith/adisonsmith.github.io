@@ -16,6 +16,7 @@ Live page: https://adisonsmith.github.io/maps/deer-crashes/ (draft, not linked f
 | `scroll.js` | Makes the map and charts follow the cards. Rarely needs editing. |
 | `crashes.js` | The 10,567 crashes with a location: month and coordinates, as GeoJSON. |
 | `chart-data.js` | Counts behind the charts, from all 10,785 crashes. |
+| `missing.js` | Makes the blue dots that illustrate unreported crashes. They are random, not real locations. |
 | `counties.js` | Outlines of the seven counties. |
 
 The basemap is the Mapbox Studio style "Deer at dusk" (`adisonsmith/cic2xecsfkocrte69nkgf24o3`). Publish in Studio to update it.

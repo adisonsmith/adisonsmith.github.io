@@ -4,11 +4,12 @@
 //            'sunset'      crashes by week and hour, with the sunset line
 //            'november'    the same chart, with November evenings marked
 //            'clock'       before and after the clock change
-//            'unreported'  how few collisions are reported
+//            'unreported'  ten circles, one filled in (not used now)
 //   month  for the map: 0 is all months, 1 is January, 12 is December,
 //          and 'year' plays through every month as people scroll
 //   view   for the map: 'state', 'corridor' or 'metro' (add places in VIEWS below)
 //   outline  optional, for the map: true draws the seven busiest counties
+//   missing  optional, for the map: true fades in the illustrated unreported crashes
 
 const STORY = [
   // 1. Why care?
@@ -70,7 +71,8 @@ const STORY = [
       'The same study surveyed roads for deer carcasses, then compared them with the state’s records. On the roads they checked, they estimated that only about 1 in 10 was reported.',
       'Reports are also falling, from 1,295 in 2016 to 741 in 2025. The study saw a similar drop in earlier years and thinks fewer people reporting is more likely than fewer crashes.'
     ],
-    show: 'unreported'
+    note: 'The blue dots are an illustration, not real crash locations. Nine are placed at random near each reported crash.',
+    show: 'map', month: 0, view: 'state', missing: true
   },
   // 7. What now?
   {

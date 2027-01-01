@@ -42,6 +42,13 @@ let storyMap = null; // set once the map has loaded
 let shown = ''; // what is on screen now, so it is only redrawn when it changes
 let shownView = 'state';
 
+// Fade the illustrated unreported crashes in or out. See missing.js.
+let missingOn = false;
+function showMissing() {
+  if (!storyMap || !storyMap.getLayer('missing-points')) return; // not ready yet
+  storyMap.setPaintProperty('missing-points', 'circle-opacity', missingOn ? 0.45 : 0);
+}
+
 // Which card is on screen, and which month if the year is playing.
 function findCard() {
   const line = window.innerHeight * 0.6;
@@ -69,6 +76,10 @@ function update(redraw = false) {
   // Readers can only drag the map at the end, so it never traps their scroll.
   document.body.classList.toggle('exploring', current === explore);
 
+  missingOn = Boolean(current.step.missing);
+  showMissing();
+  byId('missing-key').hidden = !missingOn;
+
   if (chart) {
     const svg = byId('chart').querySelector('svg');
     svg.setAttribute('aria-label', chart.label);
@@ -84,8 +95,8 @@ function update(redraw = false) {
   drawBars(byId('bars'), month, current.step.month === 'year');
   // The counts are for the whole state, so hide them when the map is zoomed in.
   const statewide = current.step.view === 'state';
-  byId('month-label').hidden = !statewide;
-  byId('bars').classList.toggle('on', statewide && current !== cards[0]);
+  byId('month-label').hidden = !statewide || missingOn;
+  byId('bars').classList.toggle('on', statewide && !missingOn && current !== cards[0]);
 
   if (!storyMap) return;
   storyMap.setFilter('crash-points', month ? ['==', ['get', 'month'], month] : null);

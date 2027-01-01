@@ -14,6 +14,10 @@
     <div id="stage">
       <div id="map" role="region" aria-label="Map of deer crashes in Minnesota"></div>
       <div id="month-label"><strong id="month-name"></strong><span id="month-count"></span></div>
+      <div id="missing-key" hidden>
+        <p class="reported">10,785 reported</p>
+        <p class="missing">About 97,000 not reported (illustration)</p>
+      </div>
       <div id="bars" aria-hidden="true"></div>
       <div id="chart"><svg role="img"></svg></div>
     </div>
@@ -27,6 +31,7 @@
       <p>Sunset and sunrise times are calculated for central Minnesota in 2024.</p>
       <p>Deaths are for 2016 through 2020, from the <a href="https://dps.mn.gov/divisions/ots/deer-vehicle-safety/pages/default.aspx">Department of Public Safety</a>, along with the driving advice. Breeding season is from the <a href="https://dnr.state.mn.us/mammals/deer/management/history.html">Minnesota DNR</a>.</p>
       <p>The road study is <a href="https://mdl.mndot.gov/items/202338">MnDOT report 2023-38</a> by Raphael Stern, Ron Moen, Arian Zare and Marissa Bober. Its roadside searches covered a small number of roads, mostly near Duluth and on highways outside the Twin Cities, so its reporting rates are rough. The average is about 10% in the report’s summary and about 25% in its discussion, which uses records going back to 2006.</p>
+      <p>The blue dots are an illustration made for this page. For each crash on the map, nine more are placed at random, usually within 10 miles. This assumes unreported crashes happen in about the same places as reported ones, which may not be true: reporting varied widely from road to road in the study.</p>
       <p>The seven counties are Anoka, Carver, Dakota, Hennepin, Sherburne, Stearns and Washington. The study named them, and the 52% was calculated from the crashes on this map.</p>
       <details>
         <summary>Crashes by month</summary>
@@ -45,6 +50,7 @@
   <script src="crashes.js"></script>
   <script src="chart-data.js"></script>
   <script src="counties.js"></script>
+  <script src="missing.js"></script>
   <script src="story.js"></script>
   <script src="charts.js"></script>
   <script src="scroll.js"></script>

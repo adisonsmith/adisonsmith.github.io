@@ -49,6 +49,36 @@ body:not(.exploring) .maplibregl-ctrl-top-right {
   line-height: 1.1;
 }
 
+/* Key for the illustrated unreported crashes */
+#missing-key {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  padding: 0.5rem 0.8rem 0.6rem;
+  background: rgb(24 24 27 / 88%);
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+
+#missing-key p {
+  margin: 0.25rem 0 0;
+}
+
+#missing-key .reported::before,
+#missing-key .missing::before {
+  content: '';
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: #ffd27a;
+}
+
+#missing-key .missing::before {
+  background: #86b4e0;
+}
+
 #bars {
   position: absolute;
   right: 60px;
